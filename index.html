@@ -1539,14 +1539,6 @@
             }
         })();
 
-        setInterval(() => {
-            if (window.outerWidth - window.innerWidth > 200 || window.outerHeight - window.innerHeight > 200) {
-                document.body.style.display = 'none';
-                alert('DevTools detected!');
-                setTimeout(() => { document.body.style.display = 'block'; }, 1000);
-            }
-        }, 2000);
-
         const navbar = document.getElementById('navbar');
 
         window.addEventListener('scroll', () => {
