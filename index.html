@@ -1,2088 +1,1211 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<!doctype html>
+<html lang="en" dir="ltr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>l4</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23050505'/><path d='M30 35 l45 50 L30 65 M50 65 L70 65' stroke='%23b0b0b0' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>">
-    <meta http-equiv="X-Frame-Options" content="DENY">
-    <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <meta http-equiv="Referrer-Policy" content="no-referrer">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="description" content="l4 | AI Engineering Student & Developer">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Fira+Code:wght@400;700&display=swap');
-
-        :root {
-            --bg-dark: #050505;
-            --bg-card: #0d0d0d;
-            --text-main: #f0f0f0;
-            --text-dim: #888888;
-            --border-color: #222222;
-            --terminal-green: #b0b0b0;
-            --terminal-green-bright: #e6e6e6;
-            --terminal-green-soft: rgba(176,176,176,.18);
-            --terminal-red: #ff3b30;
-            --status-live: var(--terminal-green-bright);
-            --status-dev:  var(--terminal-green);
-            --status-beta: var(--text-dim);
-            --presence-online: #27c93f;
-            --presence-idle: #ffbd2e;
-            --presence-dnd: #ff3b30;
-            --presence-offline: #555555;
-        }
-
-        html { scroll-behavior: smooth; }
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: var(--bg-dark); }
-        ::-webkit-scrollbar-thumb { background: var(--terminal-green); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--terminal-green-bright); box-shadow: 0 0 12px var(--terminal-green); }
-        section { scroll-margin-top: 120px; }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            cursor: none !important;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            font-family: 'Cairo', sans-serif;
-            overflow-x: hidden;
-            transition: all .3s ease;
-        }
-
-        .cursor-glow {
-            width: 120px;
-            height: 120px;
-            background: radial-gradient(circle, rgba(176,176,176,.28) 0%, transparent 70%);
-            border-radius: 50%;
-            position: fixed;
-            top: 0;
-            left: 0;
-            pointer-events: none;
-            z-index: 9999;
-            transform: translate(-50%,-50%);
-            transition: transform .05s linear, width .2s, height .2s, background .2s;
-        }
-
-        .cursor-glow.click-effect {
-            width: 180px;
-            height: 180px;
-            background: radial-gradient(circle, rgba(255,255,255,.25) 0%, transparent 70%);
-        }
-
-        nav {
-            position: fixed;
-            top: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(13,13,13,.8);
-            backdrop-filter: blur(15px);
-            border: 1px solid var(--terminal-green);
-            padding: 10px 25px;
-            border-radius: 50px;
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-            z-index: 1000;
-            box-shadow: 0 0 10px rgba(176,176,176,.28), 0 0 22px rgba(176,176,176,.12), 0 10px 30px rgba(0,0,0,.5);
-            width: 90%;
-            max-width: 900px;
-            direction: ltr;
-            transition: all .4s ease;
-        }
-
-        nav.nav-colored {
-            background: rgba(176,176,176,.15);
-            border-color: var(--terminal-green-bright);
-            box-shadow: 0 0 25px rgba(176,176,176,.45), 0 0 55px rgba(176,176,176,.2), 0 10px 30px rgba(0,0,0,.5);
-            backdrop-filter: blur(25px);
-        }
-
-        .nav-brand {
-            color: var(--text-main);
-            font-family: 'Fira Code', monospace;
-            font-size: 1.25rem;
-            font-weight: bold;
-            text-decoration: none;
-            transition: .3s;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .nav-brand i {
-            color: var(--terminal-green);
-            font-size: 1.1rem;
-        }
-
-        .nav-brand:hover { color: var(--terminal-green); }
-        .nav-content-wrapper { display: flex; align-items: center; gap: 20px; direction: ltr !important; }
-        .nav-links { display: flex; gap: 25px; align-items: center; }
-        .nav-actions { display: flex; align-items: center; gap: 15px; }
-
-        .nav-links a {
-            color: var(--text-main);
-            text-decoration: none;
-            font-weight: 700;
-            font-size: .95rem;
-            transition: .3s;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-family: inherit;
-        }
-
-        .nav-links a:hover { color: #fff; text-shadow: 0 0 10px white; }
-        .nav-links a.active-link { color: var(--terminal-green); text-shadow: 0 0 10px rgba(176,176,176,.75), 0 0 22px rgba(176,176,176,.35); }
-
-        .lang-btn {
-            background: var(--text-main);
-            color: var(--bg-dark);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-family: 'Fira Code', monospace;
-            border: none;
-            font-weight: bold;
-            transition: .3s;
-        }
-
-        .lang-btn:hover { background: #fff; color: #000; transform: scale(1.05); }
-        .mobile-lang-btn { display: none; }
-        .desktop-lang-btn { display: block; }
-
-        .menu-btn {
-            display: none;
-            background: none;
-            border: none;
-            color: var(--text-main);
-            font-size: 1.3rem;
-            cursor: pointer !important;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 140px 20px 60px;
-            display: flex;
-            flex-direction: column;
-            gap: 90px;
-        }
-
-        .hero { 
-            display: flex; 
-            flex-direction: row; 
-            align-items: center; 
-            justify-content: space-between; 
-            flex-wrap: wrap-reverse; 
-            gap: 40px; 
-            direction: ltr; 
-        }
-        
-        .hero-text { 
-            flex: 1; 
-            min-width: 300px; 
-            direction: inherit; 
-            text-align: start;
-        }
-
-        .terminal {
-            background: var(--bg-card);
-            border: 1px solid var(--terminal-green);
-            box-shadow: 0 0 10px rgba(176,176,176,.28), 0 10px 30px rgba(0,0,0,.8);
-            border-radius: 10px;
-            padding: 20px;
-            font-family: 'Fira Code', monospace;
-            font-size: .9rem;
-            color: var(--terminal-green);
-            direction: ltr;
-            text-align: left;
-            min-height: 140px;
-            width: 100%;
-        }
-
-        .terminal-header {
-            display: flex;
-            flex-direction: row-reverse;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-            border-bottom: 1px solid #333;
-            padding-bottom: 8px;
-        }
-
-        .terminal-dots { display: flex; gap: 8px; }
-        .terminal-dots span { width: 12px; height: 12px; border-radius: 50%; }
-        .dot-red { background: #ff5f56; }
-        .dot-yellow { background: #ffbd2e; }
-        .dot-green { background: #27c93f; }
-        .terminal-time { font-size: .75rem; color: #666; font-family: 'Fira Code', monospace; }
-        
-        .terminal p { 
-            margin-bottom: 8px; 
-            min-height: 20px; 
-            white-space: nowrap; 
-            overflow: hidden; 
-            text-overflow: ellipsis; 
-        }
-        
-        .terminal-static { color: #555; }
-
-        .blinking-cursor {
-            display: inline-block;
-            width: 8px;
-            height: 15px;
-            background-color: var(--terminal-green);
-            animation: blink 1s step-end infinite;
-            vertical-align: middle;
-            margin-left: 2px;
-        }
-
-        @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
-
-        .activity-card {
-            margin-top: 20px;
-            background: rgba(13, 13, 13, 0.7);
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(176, 176, 176, 0.15);
-            border-radius: 14px;
-            padding: 20px;
-            direction: ltr;
-            text-align: left;
-            position: relative;
-            overflow: hidden;
-            transform-style: preserve-3d;
-            will-change: transform;
-            transition: border-color 0.4s ease, box-shadow 0.4s ease;
-            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6);
-        }
-
-        .activity-card::before {
-            content: '';
-            position: absolute;
-            inset: -1px;
-            background: linear-gradient(45deg, transparent, rgba(176,176,176,0.3), transparent);
-            z-index: -1;
-            border-radius: inherit;
-            opacity: 0;
-            transition: opacity 0.4s ease;
-        }
-
-        .activity-card:hover {
-            border-color: rgba(176, 176, 176, 0.5);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(176, 176, 176, 0.1);
-        }
-
-        .activity-card:hover::before {
-            opacity: 1;
-            animation: scanline 2s linear infinite;
-        }
-
-        @keyframes scanline {
-            0% { transform: translateY(-100%); }
-            100% { transform: translateY(100%); }
-        }
-
-        .activity-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding-bottom: 12px;
-            margin-bottom: 14px;
-            border-bottom: 1px dashed rgba(176,176,176,0.2);
-            position: relative;
-            z-index: 1;
-            transform: translateZ(10px);
-        }
-
-        .activity-status {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-family: 'Fira Code', monospace;
-            font-size: .8rem;
-            color: var(--text-main);
-            font-weight: bold;
-            white-space: nowrap;
-        }
-
-        .activity-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--presence-offline);
-            color: var(--presence-offline);
-            flex-shrink: 0;
-            transition: all 0.3s ease;
-        }
-
-        .activity-dot[data-s="online"] { background: var(--presence-online); color: var(--presence-online); box-shadow: 0 0 12px currentColor; animation: status-blink 2s ease-in-out infinite; }
-        .activity-dot[data-s="idle"] { background: var(--presence-idle); color: var(--presence-idle); box-shadow: 0 0 12px currentColor; }
-        .activity-dot[data-s="dnd"] { background: var(--presence-dnd); color: var(--presence-dnd); box-shadow: 0 0 12px currentColor; }
-
-        .activity-custom {
-            font-size: .78rem;
-            color: var(--text-dim);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            min-width: 0;
-        }
-
-        .activity-list { display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 1; }
-
-        .activity-item { 
-            display: flex; 
-            align-items: center; 
-            gap: 16px; 
-            transition: transform 0.3s ease;
-            transform: translateZ(20px);
-        }
-
-        .activity-art {
-            width: 72px;
-            height: 72px;
-            border-radius: 12px;
-            border: 1px solid rgba(176,176,176,0.2);
-            background: rgba(176,176,176,.06);
-            flex-shrink: 0;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-        }
-
-        .activity-card:hover .activity-art {
-            transform: scale(1.1) rotate(2deg) translateZ(30px);
-            border-color: var(--terminal-green);
-            box-shadow: 0 0 25px rgba(176,176,176,.4);
-        }
-
-        .activity-art i {
-            font-size: 1.8rem;
-            color: var(--terminal-green);
-            text-shadow: 0 0 15px rgba(176,176,176,.5);
-        }
-
-        .activity-art img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            background: var(--bg-card);
-        }
-
-        .activity-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; text-align: start; }
-
-        .activity-type {
-            font-family: 'Fira Code', monospace;
-            font-size: .7rem;
-            color: var(--terminal-green);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .activity-name {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #fff;
-            font-family: 'Cairo', sans-serif;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            transition: color 0.3s ease;
-        }
-        
-        .activity-card:hover .activity-name {
-            color: var(--terminal-green-bright);
-            text-shadow: 0 0 10px rgba(230,230,230,0.4);
-        }
-
-        .activity-line {
-            font-size: .8rem;
-            color: var(--text-dim);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            margin: 0;
-        }
-
-        .activity-time {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 6px;
-            font-family: 'Fira Code', monospace;
-            font-size: .7rem;
-            color: var(--text-dim);
-            direction: ltr;
-        }
-
-        .activity-bar {
-            flex: 1;
-            height: 4px;
-            border-radius: 4px;
-            background: rgba(176,176,176,0.1);
-            overflow: hidden;
-            position: relative;
-        }
-
-        .activity-bar span {
-            display: block;
-            height: 100%;
-            width: 0;
-            background: var(--terminal-green);
-            box-shadow: 0 0 12px rgba(176,176,176,1);
-            transition: width .5s linear;
-            position: relative;
-        }
-        
-        .activity-bar span::after {
-            content: '';
-            position: absolute;
-            top: 0; right: 0; bottom: 0; left: 0;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
-            animation: shimmer 1.5s infinite;
-            transform: translateX(-100%);
-        }
-
-        @keyframes shimmer {
-            100% { transform: translateX(100%); }
-        }
-
-        .activity-empty {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: var(--text-dim);
-            font-size: .85rem;
-        }
-
-        .activity-empty i { font-size: 1.3rem; color: var(--terminal-green); }
-
-        .hero-image {
-            width: 320px;
-            height: 320px;
-            border: 2px solid var(--terminal-green);
-            box-shadow: 0 0 25px rgba(176,176,176,.22), 0 0 55px rgba(176,176,176,.08);
-            animation: complex-morph 12s ease-in-out infinite alternate;
-            position: relative;
-            overflow: visible;
-            background: linear-gradient(135deg, #0a0a0a 0%, #181818 50%, #0a0a0a 100%);
-            flex-shrink: 0;
-        }
-
-        .hero-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            border-radius: inherit;
-            opacity: 0;
-            transition: opacity .5s ease;
-        }
-
-        .hero-image img.loaded {
-            opacity: 1;
-        }
-
-        .hero-image::after {
-            content: '';
-            position: absolute;
-            inset: -8px;
-            border: 1px solid var(--terminal-green);
-            box-shadow: 0 0 10px rgba(176,176,176,.28), 0 10px 30px rgba(0,0,0,.8);
-            animation: complex-morph 15s ease-in-out infinite alternate-reverse;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        @keyframes complex-morph {
-            0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
-            25% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
-            50% { border-radius: 50% 50% 30% 70% / 30% 70% 50% 50%; }
-            75% { border-radius: 70% 30% 50% 50% / 60% 40% 70% 30%; }
-            100% { border-radius: 40% 70% 60% 40% / 40% 50% 40% 70%; }
-        }
-
-        .tech-badge {
-            position: absolute;
-            bottom: -10px;
-            left: -10px;
-            z-index: 10;
-            background: var(--bg-dark);
-            border: 2px solid var(--terminal-green);
-            border-radius: 50%;
-            width: 70px;
-            height: 70px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 0 20px rgba(176,176,176,.5), 0 0 60px rgba(176,176,176,.2);
-            animation: badge-pulse 2.5s ease-in-out infinite;
-            direction: ltr;
-        }
-
-        .tech-badge i { font-size: 1.8rem; color: var(--terminal-green); text-shadow: 0 0 15px rgba(176,176,176,.8); }
-        .tech-badge .fa-microchip { position: absolute; font-size: 2rem; }
-        .tech-badge .fa-code { position: absolute; font-size: .9rem; top: 8px; right: 8px; }
-        .tech-badge .fa-shield-halved { position: absolute; font-size: .9rem; bottom: 8px; left: 8px; }
-
-        @keyframes badge-pulse {
-            0%,100% { box-shadow: 0 0 20px rgba(176,176,176,.5), 0 0 60px rgba(176,176,176,.2); }
-            50% { box-shadow: 0 0 35px rgba(176,176,176,.8), 0 0 80px rgba(176,176,176,.4); }
-        }
-
-        .section-header {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 35px;
-            font-size: 1.8rem;
-            font-family: 'Fira Code', monospace;
-        }
-
-        .section-header::before, .section-header::after {
-            content: '';
-            height: 2px;
-            width: 40px;
-            background: var(--terminal-green);
-        }
-
-        .about-box {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            padding: 45px 40px;
-            border-radius: 12px;
-            text-align: center;
-            line-height: 1.8;
-            font-size: 1rem;
-            position: relative;
-            border-inline-start: 5px solid var(--terminal-green);
-            box-shadow: inset 0 0 30px rgba(0,0,0,.5), 0 0 18px rgba(176,176,176,.08);
-            transition: transform .3s, box-shadow .3s;
-            margin: 0 auto;
-            overflow: hidden;
-        }
-
-        html[dir="rtl"] .about-box {
-            border-right: 5px solid var(--terminal-green);
-            border-left: 1px solid var(--border-color);
-            box-shadow: inset -18px 0 35px -28px var(--terminal-green), 0 0 18px rgba(176,176,176,.08);
-        }
-
-        html[dir="ltr"] .about-box {
-            border-left: 5px solid var(--terminal-green);
-            border-right: 1px solid var(--border-color);
-            box-shadow: inset 18px 0 35px -28px var(--terminal-green), 0 0 18px rgba(176,176,176,.08);
-        }
-
-        .about-box:hover { transform: translateY(-3px); }
-
-        .about-lead {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #fff;
-            line-height: 1.95;
-            padding: 0 10px;
-            margin-bottom: 32px;
-        }
-
-        .about-focus-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
-            margin: 28px 0 32px;
-        }
-
-        .focus-card {
-            background: rgba(176,176,176,.04);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 20px 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            transition: all .3s ease;
-            position: relative;
-            overflow: hidden;
-            text-align: center;
-        }
-
-        .focus-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, transparent 40%, rgba(176,176,176,.1) 50%, transparent 60%);
-            transform: translateX(-100%);
-            transition: transform .7s ease;
-            pointer-events: none;
-        }
-
-        .focus-card:hover::before { transform: translateX(100%); }
-
-        .focus-card:hover {
-            border-color: var(--terminal-green);
-            transform: translateY(-3px);
-            box-shadow: 0 0 22px rgba(176,176,176,.14);
-        }
-
-        .focus-card i {
-            font-size: 1.7rem;
-            color: var(--terminal-green);
-            text-shadow: 0 0 15px rgba(176,176,176,.4);
-            transition: transform .3s ease;
-        }
-
-        .focus-card:hover i { transform: scale(1.15) rotate(-5deg); }
-
-        .focus-card h4 {
-            font-size: 0.95rem;
-            color: #fff;
-            margin: 0;
-            font-family: 'Fira Code', monospace;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-        }
-
-        .focus-card p {
-            font-size: .78rem;
-            color: var(--text-dim);
-            line-height: 1.65;
-            margin: 0;
-        }
-
-        .about-skills-block { margin: 30px 0 26px; }
-
-        .about-skills-block h4 {
-            font-size: .9rem;
-            color: var(--terminal-green);
-            margin-bottom: 16px;
-            font-family: 'Fira Code', monospace;
-            font-weight: 700;
-            letter-spacing: 1px;
-        }
-
-        .skill-chips {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .skill-chip {
-            background: rgba(176,176,176,.07);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: .78rem;
-            font-family: 'Fira Code', monospace;
-            transition: all .3s ease;
-        }
-
-        .skill-chip:hover {
-            background: var(--terminal-green);
-            color: var(--bg-dark);
-            border-color: var(--terminal-green-bright);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(176,176,176,.3);
-        }
-
-        .about-paragraph {
-            font-size: .92rem;
-            color: #c9c9c9;
-            padding: 18px 10px 0;
-            border-top: 1px dashed var(--border-color);
-            margin-top: 12px;
-            line-height: 1.85;
-            text-align: start;
-        }
-
-        .about-closing {
-            font-size: .88rem;
-            color: var(--text-dim);
-            padding: 16px 10px 0;
-            line-height: 1.75;
-            text-align: start;
-        }
-
-        .author-signature {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: var(--terminal-green);
-            font-family: 'Fira Code', monospace;
-            margin-top: 26px;
-            justify-content: center;
-            font-size: 1.1rem;
-            font-weight: bold;
-        }
-
-        .projects-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            perspective: 1000px;
-        }
-
-        @media (min-width: 830px) {
-            .project-card:last-child:nth-child(3n + 1) {
-                grid-column: 2 / 3;
-            }
-        }
-
-        @media (min-width: 769px) and (max-width: 829px) {
-            .project-card:last-child:nth-child(2n + 1) {
-                grid-column: 1 / -1;
-                justify-self: center;
-                width: calc((100% - 20px) / 2);
-            }
-        }
-
-        .project-card {
-            --mouse-x: 50%;
-            --mouse-y: 50%;
-            background-color: var(--bg-card);
-            background-image: radial-gradient(circle 140px at var(--mouse-x) var(--mouse-y), rgba(176,176,176,.12), transparent 65%);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 26px 18px 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            text-align: center;
-            cursor: pointer;
-            transition: border-color .3s ease, box-shadow .3s ease, transform 0.1s ease-out;
-            position: relative;
-            overflow: hidden;
-            aspect-ratio: 1 / 1;
-            gap: 8px;
-            transform-style: preserve-3d;
-            will-change: transform;
-        }
-
-        .project-card:hover {
-            border-color: var(--terminal-green);
-            box-shadow: 0 15px 35px rgba(0,0,0,0.6), 0 0 20px rgba(176,176,176,.15), inset 0 0 20px rgba(176,176,176,.05);
-            z-index: 10;
-        }
-
-        .project-card:active {
-            transform: scale(0.98) !important;
-            transition-duration: .1s;
-        }
-
-        .project-status {
-            position: absolute;
-            top: 12px;
-            left: 14px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            padding: 3px 9px;
-            border-radius: 12px;
-            font-family: 'Fira Code', monospace;
-            font-size: .6rem;
-            letter-spacing: .5px;
-            text-transform: uppercase;
-            font-weight: 700;
-            border: 1px solid var(--border-color);
-            background: rgba(10, 10, 10, .72);
-            box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 4px 12px rgba(0,0,0,.4);
-            backdrop-filter: blur(8px);
-            z-index: 2;
-            transform: translateZ(20px);
-        }
-
-        .project-status .status-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: currentColor;
-            box-shadow: 0 0 6px currentColor;
-            animation: status-blink 2s ease-in-out infinite;
-        }
-
-        @keyframes status-blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: .5; }
-        }
-
-        .project-status[data-status="live"] { color: var(--status-live); border-color: rgba(230, 230, 230, .30); }
-        .project-status[data-status="dev"]  { color: var(--status-dev);  border-color: rgba(176, 176, 176, .25); }
-        .project-status[data-status="beta"] { color: var(--status-beta); border-color: rgba(136, 136, 136, .22); }
-
-        .project-icon {
-            font-size: 2.2rem;
-            color: var(--terminal-green);
-            margin-top: 8px;
-            margin-bottom: 5px;
-            text-shadow: 0 0 15px rgba(176,176,176,.5);
-            transition: transform .4s cubic-bezier(0.175, 0.885, 0.32, 1.275), text-shadow .3s ease;
-            transform: translateZ(30px);
-        }
-
-        .project-card:hover .project-icon {
-            transform: translateZ(40px) scale(1.15) rotate(-5deg);
-            text-shadow: 0 0 25px rgba(176,176,176,.8), 0 0 50px rgba(176,176,176,.4);
-        }
-
-        .project-title {
-            font-size: 1.05rem;
-            font-weight: bold;
-            margin-bottom: 3px;
-            color: var(--text-main);
-            font-family: 'Fira Code', monospace;
-            direction: ltr;
-            transition: color .3s ease, text-shadow .3s ease;
-            transform: translateZ(20px);
-        }
-
-        .project-card:hover .project-title {
-            color: #fff;
-            text-shadow: 0 0 12px rgba(230,230,230,.4);
-        }
-
-        .project-desc {
-            font-size: .78rem;
-            color: var(--text-dim);
-            line-height: 1.55;
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            transition: color .3s ease;
-            transform: translateZ(10px);
-        }
-
-        .project-card:hover .project-desc {
-            color: #b0b0b0;
-        }
-
-        .project-tech-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px;
-            justify-content: center;
-            margin-top: auto;
-            padding-top: 8px;
-            width: 100%;
-            transform: translateZ(15px);
-        }
-
-        .project-tech-tags span {
-            background: rgba(176,176,176,.08);
-            border: 1px solid var(--border-color);
-            color: var(--terminal-green);
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: .65rem;
-            font-family: 'Fira Code', monospace;
-            white-space: nowrap;
-            transition: all .3s ease;
-        }
-
-        .project-card:hover .project-tech-tags span {
-            background: rgba(176,176,176,.15);
-            border-color: rgba(176,176,176,.4);
-            color: #fff;
-        }
-
-        .project-card:hover .project-tech-tags span:nth-child(1) { transform: translateY(-2px); transition-delay: 0s; }
-        .project-card:hover .project-tech-tags span:nth-child(2) { transform: translateY(-2px); transition-delay: .05s; }
-        .project-card:hover .project-tech-tags span:nth-child(3) { transform: translateY(-2px); transition-delay: .1s; }
-        .project-card:hover .project-tech-tags span:nth-child(4) { transform: translateY(-2px); transition-delay: .15s; }
-
-        .social-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 15px; }
-
-        .social-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            padding: 25px 15px;
-            border-radius: 12px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 15px;
-            font-size: 1.1rem;
-            font-family: 'Fira Code', monospace;
-            text-decoration: none;
-            color: var(--text-dim);
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .social-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 50%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
-            transform: skewX(-25deg);
-            transition: left 0.6s ease;
-        }
-
-        .social-card:hover::before {
-            left: 200%;
-        }
-
-        .social-card:hover {
-            border-color: var(--terminal-green);
-            color: #fff;
-            transform: translateY(-6px) scale(1.02);
-            background: rgba(176,176,176,.05);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(176,176,176,.15);
-        }
-
-        .social-card span { 
-            direction: ltr; 
-            unicode-bidi: embed; 
-            display: inline-block; 
-            transition: transform 0.3s ease;
-        }
-
-        .social-card:hover span {
-            transform: translateY(-2px);
-            font-weight: bold;
-        }
-
-        .social-icon {
-            font-size: 2.2rem;
-            color: var(--terminal-green);
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            text-shadow: 0 0 10px rgba(176,176,176,.35);
-        }
-
-        .social-card:hover .social-icon {
-            transform: scale(1.3) translateY(-5px) rotate(5deg);
-            color: #fff;
-            text-shadow: 0 0 25px rgba(255,255,255,.8), 0 0 40px rgba(176,176,176,.6);
-        }
-
-        footer {
-            text-align: center;
-            padding: 30px 20px;
-            font-family: 'Fira Code', monospace;
-            font-size: .85rem;
-            color: var(--text-dim);
-            border-top: 1px solid var(--border-color);
-            margin-top: 40px;
-            direction: ltr;
-        }
-
-        footer p { margin: 6px 0; }
-        .footer-terminal { color: #fff; }
-        .latency-text { color: var(--terminal-green); font-weight: bold; }
-
-        @media (max-width:768px) {
-            * { cursor: auto !important; }
-            .cursor-glow { display: none !important; }
-            nav { width: 90%; padding: 12px 20px; border-radius: 30px; }
-            .menu-btn { display: block; }
-            .desktop-lang-btn { display: none; }
-
-            .nav-links {
-                display: none;
-                flex-direction: column;
-                position: absolute;
-                top: 60px;
-                right: 0;
-                width: 220px;
-                background: rgba(13,13,13,.95);
-                border: 1px solid var(--border-color);
-                border-radius: 15px;
-                padding: 20px;
-                gap: 20px;
-                box-shadow: 0 10px 30px rgba(0,0,0,.7);
-            }
-
-            .nav-links.active { display: flex; }
-            .nav-links a { justify-content: center; font-size: 1.1rem; width: 100%; }
-            .mobile-lang-btn { display: block; margin: 5px auto 0; width: 50%; }
-            
-            .hero { flex-direction: column; text-align: center; gap: 30px; }
-            .hero-image { margin: 0 auto; width: 260px; height: 260px; }
-            .hero-text { text-align: center; }
-
-            .activity-card { padding: 16px; }
-            .activity-art { width: 56px; height: 56px; }
-
-            .about-box {
-                padding: 32px 18px;
-                font-size: .92rem;
-                border-top: 1px solid var(--terminal-green);
-                border-inline-start: 4px solid var(--terminal-green);
-            }
-
-            .about-lead { font-size: 1rem; padding: 0; }
-            .about-focus-grid { grid-template-columns: 1fr; gap: 12px; }
-            .about-skills-block { margin: 20px 0; }
-            .about-paragraph { font-size: .87rem; padding: 15px 0 0; }
-            .about-closing { font-size: .83rem; padding: 14px 0 0; }
-
-            .tech-badge { width: 60px; height: 60px; bottom: -8px; left: -8px; }
-            .tech-badge .fa-microchip { font-size: 1.6rem; }
-            .tech-badge .fa-code, .tech-badge .fa-shield-halved { font-size: .8rem; }
-
-            .projects-grid { grid-template-columns: 1fr; }
-            .project-card { aspect-ratio: auto; min-height: 220px; padding: 24px 16px 14px; }
-            
-            .project-card:hover, .activity-card:hover {
-                transform: none !important;
-            }
-
-            .modal-content { padding: 25px 20px; }
-            .modal-title { font-size: 1.4rem; }
-        }
-        
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,.85);
-            backdrop-filter: blur(10px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 2000;
-            padding: 20px;
-            opacity: 0;
-            transition: opacity .3s ease;
-        }
-
-        .modal-overlay.active { display: flex; opacity: 1; }
-
-        .modal-content {
-            background: var(--bg-card);
-            border: 1px solid var(--terminal-green);
-            border-radius: 16px;
-            padding: 35px 30px;
-            max-width: 600px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
-            position: relative;
-            box-shadow: 0 0 40px rgba(176,176,176,.15), 0 20px 60px rgba(0,0,0,.8);
-            direction: inherit;
-            transform: translateY(20px);
-            transition: transform 0.3s ease;
-        }
-        
-        .modal-overlay.active .modal-content {
-            transform: translateY(0);
-        }
-
-        .modal-close { position: absolute; top: 15px; right: 15px; background: none; border: none; color: var(--text-dim); font-size: 1.5rem; cursor: pointer !important; transition: .3s; z-index: 10; }
-        .modal-close:hover { color: var(--terminal-green); transform: rotate(90deg); }
-        .modal-icon { font-size: 3rem; color: var(--terminal-green); text-align: center; margin-bottom: 20px; text-shadow: 0 0 20px rgba(176,176,176,.5); }
-        .modal-title { font-size: 1.8rem; font-family: 'Fira Code', monospace; text-align: center; margin-bottom: 15px; color: #fff; direction: ltr; }
-        .modal-desc { color: var(--text-main); line-height: 1.9; margin-bottom: 20px; text-align: center; font-size: .95rem; }
-
-        .modal-tech {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            justify-content: center;
-            margin-bottom: 25px;
-        }
-
-        .modal-tech span {
-            background: rgba(176,176,176,.1);
-            border: 1px solid var(--border-color);
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: .8rem;
-            font-family: 'Fira Code', monospace;
-            color: var(--terminal-green);
-        }
-
-        .modal-link {
-            align-items: center;
-            gap: 8px;
-            background: var(--terminal-green);
-            color: var(--bg-dark);
-            padding: 10px 25px;
-            border-radius: 30px;
-            text-decoration: none;
-            font-weight: bold;
-            font-family: 'Fira Code', monospace;
-            transition: .3s;
-            margin: 0 auto;
-            display: table;
-        }
-
-        .modal-link:hover { background: #fff; color: #000; transform: scale(1.05); box-shadow: 0 0 20px rgba(176,176,176,.4); }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ZIYAD | AI Student & Developer">
+  <meta name="theme-color" content="#090909">
+  <title>ZIYAD</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%0A%20%20%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%23111%22/%3E%0A%20%20%3Cpath%20d%3D%22M27%2027h46v9L40%2064h34v10H26V63l33-26H27z%22%20fill%3D%22%23e1e1e1%22/%3E%0A%3C/svg%3E%0A" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap');
+
+:root {
+  color-scheme: dark;
+  --bg: #090909;
+  --panel: #111;
+  --raised: #171717;
+  --line: #303030;
+  --text: #f0f0f0;
+  --muted: #a0a0a0;
+  --accent: #d3d3d3;
+  --mono: 'Fira Code', Consolas, monospace;
+  --sans: 'Cairo', Tahoma, sans-serif;
+  --radius: 18px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+body {
+  margin: 0;
+  color: var(--text);
+  background: radial-gradient(ellipse at 75% 0%, #1a1a1a 0, transparent 38rem), var(--bg);
+  font-family: var(--sans);
+  line-height: 1.8;
+}
+button, a { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+[hidden] { display: none !important; }
+p, h1, h2, h3, h4 { margin: 0; }
+section { min-width: 0; }
+
+.cursor-glow {
+  position: fixed;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff19, transparent 70%);
+  pointer-events: none;
+  z-index: 10;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity .2s;
+}
+body.pointer-active .cursor-glow { opacity: 1; }
+.site-header { position: sticky; top: 18px; z-index: 5; padding: 0 20px; }
+.nav {
+  max-width: 960px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 20px;
+  border: 1px solid #484848;
+  border-radius: 40px;
+  background: #101010e8;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 8px 32px #0008, 0 0 22px #ffffff0b;
+}
+.brand, .language, .terminal, .signature, .footer-line, .status, .chips, .presence {
+  font-family: var(--mono);
+}
+.brand { font-size: 1.3rem; font-weight: 600; white-space: nowrap; }
+.brand span { color: var(--muted); }
+.nav-links, .nav-actions { display: flex; align-items: center; gap: 12px; }
+.nav-links a { padding: 5px 10px; border-radius: 24px; font-weight: 700; font-size: .95rem; }
+.nav-links a:hover, .nav-links a[aria-current="location"] { background: #ffffff16; color: #fff; }
+.language, .menu, .close {
+  border: 0;
+  border-radius: 24px;
+  padding: 5px 13px;
+  background: var(--accent);
+  color: #101010;
+  font-weight: 700;
+}
+.menu { display: none; background: var(--raised); color: var(--text); }
+
+.container { width: min(960px, calc(100% - 40px)); margin: auto; padding: 72px 0 80px; display: grid; gap: 96px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 34%); align-items: center; gap: 44px; }
+.hero-panels { min-width: 0; display: grid; gap: 16px; }
+.terminal, .presence, .about-box, .project-card, .social-grid a, dialog {
+  border: 1px solid var(--line);
+  background: linear-gradient(145deg, #171717, #101010);
+  border-radius: var(--radius);
+}
+.terminal { padding: 20px; color: var(--accent); min-height: 172px; font-size: .85rem; }
+.terminal-head, .presence-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.terminal-head { padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.dots { display: flex; gap: 7px; }
+.dots i, .presence-state i, .status::before { width: 10px; height: 10px; border-radius: 50%; background: #777; }
+.dots i:nth-child(1) { background: #ff5f56; }
+.dots i:nth-child(2) { background: #ffbd2e; }
+.dots i:nth-child(3) { background: #27c93f; }
+time, .terminal-note { color: var(--muted); font-size: .75rem; }
+.prompt, .terminal-line, .terminal-note { overflow-wrap: anywhere; }
+.prompt { color: #929292; }
+.terminal-line { min-height: 1.6em; }
+.caret { display: inline-block; width: 8px; height: 1em; background: var(--accent); vertical-align: middle; animation: blink 1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.presence {
+  padding: 18px 20px;
+  font-size: .8rem;
+  background: linear-gradient(145deg, #1a1a1a, #101010);
+  box-shadow: 0 8px 26px #0005;
+}
+.presence-head { gap: 8px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+.presence-title { display: flex; align-items: center; gap: 9px; color: var(--text); font: 600 .85rem var(--sans); }
+.presence-title i { color: #bdbdbd; font-size: 1.05rem; }
+.presence-state {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  border: 1px solid #353535;
+  border-radius: 20px;
+  padding: 3px 9px;
+  color: #c5c5c5;
+  font-size: .7rem;
+}
+.presence-state i { flex-shrink: 0; width: 8px; height: 8px; }
+.presence-state i[data-state="online"] { background: #27c93f; box-shadow: 0 0 10px #27c93f88; }
+.presence-state i[data-state="idle"] { background: #ffbd2e; }
+.presence-state i[data-state="dnd"] { background: #ff5f56; }
+#presenceCustom { display: block; color: var(--muted); margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#presenceCustom:empty { display: none; }
+.activities { display: grid; gap: 10px; padding-top: 14px; color: var(--muted); }
+.activity { display: flex; gap: 13px; align-items: center; min-width: 0; padding: 10px; background: #ffffff05; border: 1px solid #292929; border-radius: 12px; }
+.activity-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid #3a3a3a;
+  border-radius: 10px;
+  background: #252525;
+  color: #aaa;
+  font-size: 1.1rem;
+}
+.activity-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.activity-copy { min-width: 0; flex: 1; }
+.activity-copy strong, .activity-copy > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-copy strong { color: var(--text); }
+.activity-timing { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 8px; font: 400 .62rem var(--mono); margin-top: 5px; }
+.activity-timing .elapsed { grid-column: 1; }
+.activity-total { grid-column: 2; }
+.progress { grid-column: 1 / -1; width: 100%; height: 4px; border: 0; border-radius: 8px; overflow: hidden; accent-color: #bdbdbd; }
+.progress::-webkit-progress-bar { background: #363636; border-radius: 8px; }
+.progress::-webkit-progress-value { background: #bdbdbd; border-radius: 8px; }
+.progress::-moz-progress-bar { background: #bdbdbd; border-radius: 8px; }
+
+.portrait { position: relative; aspect-ratio: 1; }
+.portrait-frame {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, #292929, #101010);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 32px #ffffff21;
+  animation: morph 14s ease-in-out infinite alternate;
+}
+.portrait-frame img { width: 100%; height: 100%; object-fit: cover; }
+.monogram { font: 600 clamp(4rem, 10vw, 7rem) var(--mono); color: #aaa; }
+@keyframes morph {
+  0% { border-radius: 55% 45% 38% 62% / 53% 34% 66% 47%; }
+  50% { border-radius: 38% 62% 55% 45% / 44% 60% 40% 56%; }
+  100% { border-radius: 47% 53% 38% 62% / 62% 42% 58% 38%; }
+}
+.badge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 40px;
+  border: 1px solid var(--accent);
+  background: var(--bg);
+  box-shadow: 0 0 20px #ffffff30;
+  color: var(--accent);
+}
+.section-heading { display: flex; align-items: center; gap: 20px; margin-bottom: 22px; }
+.section-heading::after { content: ''; height: 1px; flex: 1; background: linear-gradient(90deg, #444, transparent); }
+html[dir="rtl"] .section-heading::after { background: linear-gradient(270deg, #444, transparent); }
+.section-heading h2 { font: 600 clamp(1.65rem, 4vw, 2.2rem)/1.4 var(--sans); }
+.about-box { padding: clamp(20px, 4vw, 36px); display: grid; gap: 22px; }
+.about-box p { color: #c4c4c4; }
+.about-box .lead { font-size: 1.12rem; color: var(--text); }
+.focus-grid, .project-grid, .social-grid { display: grid; gap: 14px; }
+.focus-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.focus-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: center;
+  background: #171717;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 21px 20px;
+  transition: border-color .2s, background .2s;
+}
+.focus-card:hover { border-color: #555; background: #1b1b1b; }
+.focus-heading { display: flex; align-items: center; gap: 10px; direction: ltr; }
+.focus-mark { display: grid; place-items: center; width: 27px; height: 27px; color: #c0c0c0; }
+.focus-mark svg { width: 24px; height: 24px; }
+.focus-card i, .project-icon, .social-grid i { color: var(--accent); font-size: 1.45rem; }
+.focus-card h3 { font-size: 1rem; margin: 0; }
+.focus-card p {
+  font-size: .9rem;
+  line-height: 1.8;
+  white-space: pre-line;
+  text-align: center;
+  max-width: 46ch;
+  min-height: 3.6em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.skills-block { border-top: 1px solid var(--line); padding: 20px 0; text-align: center; }
+.skills-block h3 { font-size: 1rem; margin-bottom: 12px; }
+.skills-block .chips { justify-content: normal; grid-auto-columns: minmax(75px, 1fr); gap: 5px; }
+.skills-block .chips span { padding: 7px 4px; font-size: 11px; }
+.chips {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(64px, 1fr);
+  gap: 6px;
+  overflow-x: auto;
+  direction: ltr;
+  scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
+  padding-bottom: 3px;
+}
+.chips span {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff08;
+  padding: 5px 3px;
+  font: 400 .68rem var(--mono);
+  white-space: nowrap;
+  text-align: center;
+  color: var(--accent);
+}
+.project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.project-card {
+  position: relative;
+  cursor: pointer;
+  min-width: 0;
+  padding: 12px 12px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  text-align: start;
+  color: var(--text);
+  background: linear-gradient(155deg, #1a1a1c, #101011);
+  transition: border-color .25s, transform .25s, box-shadow .25s;
+}
+.project-card:hover, .project-card:focus-within { border-color: #666; box-shadow: 0 14px 34px #0008; transform: translateY(-4px); }
+.project-art {
+  aspect-ratio: 360 / 174;
+  overflow: hidden;
+  border: 1px solid #303036;
+  border-radius: 13px;
+  background: #111216;
+  margin-bottom: 13px;
+}
+.project-art svg, .dialog-art svg { display: block; width: 100%; height: 100%; }
+.art-object { transform-box: fill-box; transform-origin: center; transition: transform .35s ease; }
+.project-card:hover .art-object, .project-card:focus-within .art-object { transform: scale(1.07); }
+.project-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.project-icon { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: #ffffff08; }
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #c5c5c5;
+  font: 600 .72rem var(--sans);
+  border: 1px solid #363636;
+  border-radius: 20px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+.status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #888; }
+.status[data-status="live"]::before { background: #dedede; }
+.status[data-status="beta"]::before { background: #aaa; }
+.status[data-status="dev"]::before { background: #777; }
+.project-card h3 { font: 600 1rem var(--mono); margin-bottom: 8px; padding-inline: 3px; }
+.project-card p { color: #b5b5b5; font-size: .9rem; margin: 0 3px 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.project-card .chips { margin-top: auto; padding-inline: 3px; gap: 4px; grid-auto-columns: minmax(max-content, 1fr); }
+.project-card .chips span { font-family: var(--sans); font-size: clamp(10px, 1.1vw, 12px); padding: 5px 4px; }
+.project-open {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.project-open::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.project-open:focus-visible { outline: none; }
+.project-open:focus-visible::after { outline: 2px solid #fff; outline-offset: 3px; }
+[lang="ar"] { font-family: var(--sans); text-align: start; line-height: 2; }
+.about-box .lead {
+  font-size: clamp(10px, 3.1vw, 1.12rem);
+  line-height: 2;
+  white-space: nowrap;
+  text-align: center;
+}
+.social-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.social-grid a { display: flex; align-items: center; gap: 12px; padding: 16px; }
+.social-grid a:hover { border-color: #777; }
+.social-grid small { display: block; color: var(--muted); font-size: .8rem; }
+footer { text-align: center; border-top: 1px solid var(--line); padding: 22px; color: var(--muted); font-size: .8rem; }
+dialog { width: min(500px, calc(100% - 32px)); padding: 0; color: var(--text); }
+dialog::backdrop { background: #000b; backdrop-filter: blur(5px); }
+.dialog-body { display: grid; gap: 14px; padding: 26px; position: relative; }
+.dialog-art { overflow: hidden; border: 1px solid #383838; border-radius: 13px; aspect-ratio: 360 / 174; }
+.close { position: absolute; top: 34px; right: 34px; z-index: 1; font-size: 1.3rem; line-height: 1; }
+#dialogTitle { font: 600 1.25rem var(--mono); }
+#dialogDescription { color: #c4c4c4; white-space: pre-line; }
+#dialogLink { text-decoration: underline; }
+
+@media (max-width: 980px) {
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .site-header { top: 8px; padding: 0 12px; }
+  .nav { padding: 8px 14px; flex-wrap: wrap; }
+  .menu { display: block; }
+  .nav-links { display: none; width: 100%; order: 3; flex-wrap: wrap; justify-content: center; padding: 8px 0; }
+  .nav-links.open { display: flex; }
+  .container { width: min(100% - 28px, 560px); padding-top: 34px; gap: 60px; }
+  .hero { grid-template-columns: 1fr; gap: 26px; }
+  .portrait { grid-row: 1; width: min(58vw, 250px); justify-self: center; }
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .social-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .project-grid, .focus-grid { grid-template-columns: 1fr; }
+  .terminal, .presence { padding: 14px; }
+}
+@media (max-width: 380px) {
+  .focus-card { padding: 16px 10px; }
+  .focus-card p { font-size: .82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media (pointer: coarse) { .cursor-glow { display: none; } }
+
+</style>
+  
+  
+  
 </head>
 <body>
-
-    <div class="cursor-glow"></div>
-    <input type="text" id="honeypot" style="display:none;" tabindex="-1" autocomplete="off">
-
-    <nav id="navbar">
-        <a href="#home" class="nav-brand"><i class="fa-solid fa-code"></i> l4</a>
-
-        <div class="nav-content-wrapper">
-            <div class="nav-links" id="navLinks">
-                <a href="#home" class="active-link"><i class="fa-solid fa-house"></i> Home</a>
-                <a href="#about"><i class="fa-solid fa-user"></i> About</a>
-                <a href="#projects"><i class="fa-solid fa-diagram-project"></i> Projects</a>
-                <a href="#social"><i class="fa-solid fa-share-nodes"></i> Socials</a>
-                <button class="lang-btn mobile-lang-btn" id="langToggleMobile">EN</button>
-            </div>
-
-            <div class="nav-actions">
-                <button class="lang-btn desktop-lang-btn" id="langToggleDesktop">EN</button>
-                <button class="menu-btn" id="menuBtn"><i class="fa-solid fa-bars"></i></button>
-            </div>
-        </div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <header class="site-header">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="#home" dir="ltr"><span aria-hidden="true">❯_</span> ZIYAD</a>
+      <div class="nav-links" id="navLinks">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#social">Socials</a>
+      </div>
+      <div class="nav-actions">
+        <button class="language" id="language" type="button" aria-label="Switch explanations to English">EN</button>
+        <button class="menu" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+      </div>
     </nav>
-
-    <div class="container">
-
-        <section id="home" class="hero">
-            <div class="hero-text">
-                <div class="terminal">
-                    <div class="terminal-header">
-                        <div class="terminal-dots">
-                            <span class="dot-red"></span>
-                            <span class="dot-yellow"></span>
-                            <span class="dot-green"></span>
-                        </div>
-                        <div class="terminal-time" id="terminal-clock">--:--:-- --</div>
-                    </div>
-                    <p class="terminal-static">> root@l4:~# ./startmvtem.sh</p>
-                    <p id="animated-log"></p>
-                    <p id="dynamic-log"></p>
-                </div>
-
-                <div class="activity-card" id="activityCard">
-                    <div class="activity-header">
-                        <div class="activity-status">
-                            <span class="activity-dot" id="activityDot" data-s="offline"></span>
-                            <span id="activityStatusText">--</span>
-                        </div>
-                        <span class="activity-custom" id="activityCustom"></span>
-                    </div>
-                    <div class="activity-list" id="activityList"></div>
-                </div>
-            </div>
-
-            <div class="hero-image">
-                <img id="discordAvatar" alt="l4" decoding="async">
-                <div class="tech-badge" title="AI + Coding + Cybersecurity">
-                    <i class="fa-solid fa-microchip"></i>
-                    <i class="fa-solid fa-code"></i>
-                    <i class="fa-solid fa-shield-halved"></i>
-                </div>
-            </div>
-        </section>
-
-        <section id="about">
-            <div class="section-header">About Me</div>
-
-            <div class="about-box">
-                <p class="about-lead"
-                   data-ar="أنا زياد طالب هندسة ذكاء اصطناعي ومطور. ما أحب الكلام النظري كثير، أحب أبني وأطلق مشاريعي بنفسي. أشتغل على مواقع الويب، بوتات ديسكورد، أدوات OSINT، وتطبيقات ذكاء اصطناعي الناس تستخدمها فعلاً."
-                   data-en="I'm Ziyad, an AI engineering student and developer. I don't just stick to theory. I build and ship my own projects like websites, Discord bots, OSINT tools, and AI apps that real people actually use.">
-                    أنا زياد طالب هندسة ذكاء اصطناعي ومطور. ما أحب الكلام النظري كثير، أحب أبني وأطلق مشاريعي بنفسي. أشتغل على مواقع الويب، بوتات ديسكورد، أدوات OSINT، وتطبيقات ذكاء اصطناعي الناس تستخدمها فعلاً.
-                </p>
-
-                <div class="about-focus-grid">
-                    <div class="focus-card">
-                        <i class="fa-solid fa-laptop-code"></i>
-                        <h4>Web Development</h4>
-                        <p data-ar="أبني مواقع نظيفة وسريعة بتجربة استخدام مريحة."
-                           data-en="I build clean and fast websites with a comfortable user experience.">أبني مواقع نظيفة وسريعة بتجربة استخدام مريحة.</p>
-                    </div>
-                    <div class="focus-card">
-                        <i class="fa-solid fa-robot"></i>
-                        <h4>Discord Bots</h4>
-                        <p data-ar="بوتات إدارة وحماية مع أتمتة للمهام المتكررة لتوفير الوقت."
-                           data-en="Moderation and protection bots with automation for repetitive tasks to save time.">بوتات إدارة وحماية مع أتمتة للمهام المتكررة لتوفير الوقت.</p>
-                    </div>
-                    <div class="focus-card">
-                        <i class="fa-solid fa-user-secret"></i>
-                        <h4>OSINT & Security</h4>
-                        <p data-ar="جمع المعلومات من المصادر المفتوحة وتحليل النطاقات وبناء أدوات استطلاع أخلاقية."
-                           data-en="Gathering info from open sources, analyzing domains, and building ethical recon tools.">جمع المعلومات من المصادر المفتوحة وتحليل النطاقات وبناء أدوات استطلاع أخلاقية.</p>
-                    </div>
-                    <div class="focus-card">
-                        <i class="fa-solid fa-brain"></i>
-                        <h4>AI & Training</h4>
-                        <p data-ar="تدريب النماذج على بيانات مخصصة وتحسين أدائها وبناء مساعدين أذكياء."
-                           data-en="Training models on custom data, optimizing performance, and building smart assistants.">تدريب النماذج على بيانات مخصصة وتحسين أدائها وبناء مساعدين أذكياء.</p>
-                    </div>
-                </div>
-
-                <div class="about-skills-block">
-                    <h4>Technologies I Work With</h4>
-                    <div class="skill-chips">
-                        <span class="skill-chip">JavaScript</span>
-                        <span class="skill-chip">Node.js</span>
-                        <span class="skill-chip">Discord.js</span>
-                        <span class="skill-chip">Python</span>
-                        <span class="skill-chip">HTML</span>
-                        <span class="skill-chip">CSS</span>
-                        <span class="skill-chip">C</span>
-                        <span class="skill-chip">C++</span>
-                        <span class="skill-chip">Linux</span>
-                        <span class="skill-chip">Git</span>
-                        <span class="skill-chip">PyTorch</span>
-                        <span class="skill-chip">APIs</span>
-                    </div>
-                </div>
-
-                <p class="about-paragraph"
-                   data-ar="بعيداً عن الأدوات، أشتغل على أبحاث OSINT، وأدرب نماذج ذكاء اصطناعي على بيانات مخصصة، وأتمت المهام المتكررة عشان تشتغل لحالها. كل مشروع أبدأه يكون من مشكلة حقيقية وينتهي بأداة الناس تستخدمها فعلاً."
-                   data-en="Beyond tools, I work on OSINT research, train AI models on custom data, and automate repetitive tasks to run autonomously. Every project I start begins with a real problem and ends with a tool people actually use.">
-                    بعيداً عن الأدوات، أشتغل على أبحاث OSINT، وأدرب نماذج ذكاء اصطناعي على بيانات مخصصة، وأتمت المهام المتكررة عشان تشتغل لحالها. كل مشروع أبدأه يكون من مشكلة حقيقية وينتهي بأداة الناس تستخدمها فعلاً.
-                </p>
-
-                <p class="about-closing"
-                   data-ar="اشتغلت مع عملاء حقيقيين وسلمت مشاريع كاملة، وما زلت أطلق شي جديد باستمرار."
-                   data-en="I've worked with real clients and delivered complete projects, and I keep launching new things constantly.">
-                    اشتغلت مع عملاء حقيقيين وسلمت مشاريع كاملة، وما زلت أطلق شي جديد باستمرار.
-                </p>
-
-                <div class="author-signature">
-                    <i class="fa-solid fa-code"></i>
-                    <i class="fa-solid fa-microchip"></i>
-                    l4
-                </div>
-            </div>
-        </section>
-
-        <section id="projects">
-            <div class="section-header">Projects</div>
-
-            <div class="projects-grid">
-
-                <article class="project-card" data-status="beta"
-                    data-title-en="Neural Assistant"
-                    data-desc-ar="مساعد ذكاء اصطناعي محلي مبني على نماذج مدربة ببيانات مخصصة."
-                    data-desc-en="A local AI assistant powered by models trained on custom data."
-                    data-details-ar="مساعد ذكاء اصطناعي يعمل محلياً على نماذج دربت وحسنت ببيانات مخصصة. يوفر إجابات دقيقة وواجهة API نظيفة للتكامل مع أي نظام خارجي."
-                    data-details-en="A locally hosted AI assistant running on models trained and fine-tuned with custom data. It delivers accurate answers and a clean API interface for integration with any external system."
-                    data-tech="Python, PyTorch, Transformers, FastAPI"
-                    data-link=""
-                    data-icon="fa-brain">
-                    <div class="project-icon"><i class="fa-solid fa-brain"></i></div>
-                    <h3 class="project-title">Neural Assistant</h3>
-                    <p class="project-desc" data-ar="مساعد ذكاء اصطناعي محلي مبني على نماذج مدربة ببيانات مخصصة." data-en="A local AI assistant powered by models trained on custom data.">مساعد ذكاء اصطناعي محلي مبني على نماذج مدربة ببيانات مخصصة.</p>
-                </article>
-
-                <article class="project-card" data-status="dev"
-                    data-title-en="OSINT Recon"
-                    data-desc-ar="أدوات OSINT لجمع وتحليل المعلومات في تقرير موحد."
-                    data-desc-en="OSINT tools for gathering and analyzing information in one unified report."
-                    data-details-ar="منصة استطلاع أخلاقي تجمع تعداد الحسابات عبر المنصات وفحص النطاقات وسجلات DNS واستخراج البيانات الوصفية من الملفات ثم تنظيم النتائج في تقرير موحد جاهز للتحليل."
-                    data-details-en="An ethical reconnaissance platform that combines username enumeration across platforms, domain and DNS recon, and metadata extraction from files, then organizes the findings into a unified, analysis-ready report."
-                    data-tech="Python, AsyncIO, HTTPX, APIs"
-                    data-link=""
-                    data-icon="fa-user-secret">
-                    <div class="project-icon"><i class="fa-solid fa-user-secret"></i></div>
-                    <h3 class="project-title">OSINT Recon</h3>
-                    <p class="project-desc" data-ar="أدوات OSINT لجمع وتحليل المعلومات في تقرير موحد." data-en="OSINT tools for gathering and analyzing information in one unified report.">أدوات OSINT لجمع وتحليل المعلومات في تقرير موحد.</p>
-                </article>
-
-                <article class="project-card" data-status="dev"
-                    data-title-en="Ash Avatar"
-                    data-desc-ar="منصة لاكتشاف الأفتارات بتصنيف ذكي وبحث سريع."
-                    data-desc-en="An avatar discovery platform with smart categorization and fast search."
-                    data-details-ar="منصة لاكتشاف الأفتارات مع تصنيف ذكي وبحث سريع تهدف لاختصار وقت البحث ومساعدة المستخدم في إيجاد ما يناسب ذوقه. المشروع قيد التطوير."
-                    data-details-en="An avatar discovery platform with smart categorization and fast search, designed to save time and help users find what suits their taste. Currently in development."
-                    data-tech="HTML, CSS, JavaScript"
-                    data-link=""
-                    data-icon="fa-images">
-                    <div class="project-icon"><i class="fa-solid fa-images"></i></div>
-                    <h3 class="project-title">Ash Avatar</h3>
-                    <p class="project-desc" data-ar="منصة لاكتشاف الأفتارات بتصنيف ذكي وبحث سريع." data-en="An avatar discovery platform with smart categorization and fast search.">منصة لاكتشاف الأفتارات بتصنيف ذكي وبحث سريع.</p>
-                </article>
-
-                <article class="project-card" data-status="live"
-                    data-title-en="Server Protection Bot"
-                    data-desc-ar="حماية لحظية للسيرفر مع كشف تلقائي للأنشطة المشبوهة."
-                    data-desc-en="Real-time server protection with automatic detection of suspicious activity."
-                    data-details-ar="بوت حماية يراقب نشاط السيرفر لحظياً ويكتشف الأنشطة المشبوهة والإجراءات الإدارية الضارة مع تنبيهات فورية للمشرفين وحد تلقائي للسبام."
-                    data-details-en="A protection bot that monitors server activity in real time and detects suspicious activity and harmful moderation actions, with instant mod alerts and automatic spam mitigation."
-                    data-tech="JavaScript, Node.js, Discord.js"
-                    data-link=""
-                    data-icon="fa-shield-halved">
-                    <div class="project-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                    <h3 class="project-title">Server Protection Bot</h3>
-                    <p class="project-desc" data-ar="حماية لحظية للسيرفر مع كشف تلقائي للأنشطة المشبوهة." data-en="Real-time server protection with automatic detection of suspicious activity.">حماية لحظية للسيرفر مع كشف تلقائي للأنشطة المشبوهة.</p>
-                </article>
-
-                <article class="project-card" data-status="live"
-                    data-title-en="Server Management Bot"
-                    data-desc-ar="أدوات إدارة كاملة مع سجلات لحظية ونظام أذونات مرن."
-                    data-desc-en="Complete management tools with live logs and a flexible permission system."
-                    data-details-ar="بوت إدارة متكامل يشمل الحظر والطرد والكتم والتايم أوت مع سجلات لحظية لكل إجراء ونظام أذونات مرن قابل للتخصيص لكل سيرفر."
-                    data-details-en="A complete management bot with ban, kick, mute, and timeout commands, along with live logs for every action and a flexible permission system customizable for each server."
-                    data-tech="JavaScript, Node.js, Discord.js"
-                    data-link=""
-                    data-icon="fa-gavel">
-                    <div class="project-icon"><i class="fa-solid fa-gavel"></i></div>
-                    <h3 class="project-title">Server Management Bot</h3>
-                    <p class="project-desc" data-ar="أدوات إدارة كاملة مع سجلات لحظية ونظام أذونات مرن." data-en="Complete management tools with live logs and a flexible permission system.">أدوات إدارة كاملة مع سجلات لحظية ونظام أذونات مرن.</p>
-                </article>
-
-                <article class="project-card" data-status="live"
-                    data-title-en="Music Bot"
-                    data-desc-ar="تشغيل صوتي عالي الجودة مع فلاترات وتحكم كامل بالقائمة."
-                    data-desc-en="High-quality audio playback with filters and full queue control."
-                    data-details-ar="بوت موسيقى يوفر تشغيلاً صوتياً عالي الجودة مع فلاترات متعددة مثل الباس و 8D والإيكو وتحكم كامل بقائمة التشغيل والطابور المشترك بين الأعضاء."
-                    data-details-en="A music bot offering high-quality audio playback with multiple filters like bass, 8D, and echo and full control over the playlist and shared queue among members."
-                    data-tech="JavaScript, Node.js, Discord.js"
-                    data-link=""
-                    data-icon="fa-music">
-                    <div class="project-icon"><i class="fa-solid fa-music"></i></div>
-                    <h3 class="project-title">Music Bot</h3>
-                    <p class="project-desc" data-ar="تشغيل صوتي عالي الجودة مع فلاترات وتحكم كامل بالقائمة." data-en="High-quality audio playback with filters and full queue control.">تشغيل صوتي عالي الجودة مع فلاترات وتحكم كامل بالقائمة.</p>
-                </article>
-
-                <article class="project-card" data-status="live"
-                    data-title-en="Tellonym Bot"
-                    data-desc-ar="عرض بروفايل Tellonym كامل داخل ديسكورد بتحديث تلقائي."
-                    data-desc-en="Full Tellonym profile inside Discord with automatic updates."
-                    data-details-ar="بوت يسحب بيانات حساب Tellonym ويعرضها في إمبد تفاعلي يشمل الصورة الشخصية وعدد المتابعين وآخر الرسائل والأكثر تفاعلاً مع تحديث تلقائي للبيانات."
-                    data-details-en="A bot that pulls Tellonym profile data and displays it in an interactive embed including the profile picture, follower count, latest messages, and the most interacted one, with automatic data updates."
-                    data-tech="JavaScript, Node.js, Discord.js"
-                    data-link=""
-                    data-icon="fa-comment-dots">
-                    <div class="project-icon"><i class="fa-solid fa-comment-dots"></i></div>
-                    <h3 class="project-title">Tellonym Bot</h3>
-                    <p class="project-desc" data-ar="عرض بروفايل Tellonym كامل داخل ديسكورد بتحديث تلقائي." data-en="Full Tellonym profile inside Discord with automatic updates.">عرض بروفايل Tellonym كامل داخل ديسكورد بتحديث تلقائي.</p>
-                </article>
-
-                <article class="project-card" data-status="live"
-                    data-title-en="Avatar Bot"
-                    data-desc-ar="معاينة وتنزيل الأفتارات والبنرات بضغطة واحدة."
-                    data-desc-en="Preview and download avatars and banners in one click."
-                    data-details-ar="بوت يتيح معاينة الأفتارات قبل الاستخدام وتنزيل صور الحسابات والبنرات بجودة عالية دون الحاجة لمغادرة السيرفر."
-                    data-details-en="A bot that allows previewing avatars before use and downloading profile pictures and banners in high quality, without leaving the server."
-                    data-tech="JavaScript, Node.js, Discord.js"
-                    data-link=""
-                    data-icon="fa-circle-user">
-                    <div class="project-icon"><i class="fa-solid fa-circle-user"></i></div>
-                    <h3 class="project-title">Avatar Bot</h3>
-                    <p class="project-desc" data-ar="معاينة وتنزيل الأفتارات والبنرات بضغطة واحدة." data-en="Preview and download avatars and banners in one click.">معاينة وتنزيل الأفتارات والبنرات بضغطة واحدة.</p>
-                </article>
-
-                <article class="project-card" data-status="live"
-                    data-title-en="Adhkar Bot"
-                    data-desc-ar="أذكار وتذكيرات صلاة تلقائية مع تخصيص كامل للأوقات."
-                    data-desc-en="Automatic adhkar and prayer reminders with full time customization."
-                    data-details-ar="بوت يرسل الأذكار وتذكيرات الصلاة والدعاء بشكل تلقائي ويدعم سيرفرات متعددة ويتيح تخصيص أوقات الإشعارات بحسب كل سيرفر."
-                    data-details-en="A bot that automatically sends adhkar and prayer/supplication reminders, supports multiple servers, and allows customizing notification times per server."
-                    data-tech="JavaScript, Node.js, Discord.js"
-                    data-link=""
-                    data-icon="fa-hands-praying">
-                    <div class="project-icon"><i class="fa-solid fa-hands-praying"></i></div>
-                    <h3 class="project-title">Adhkar Bot</h3>
-                    <p class="project-desc" data-ar="أذكار وتذكيرات صلاة تلقائية مع تخصيص كامل للأوقات." data-en="Automatic adhkar and prayer reminders with full time customization.">أذكار وتذكيرات صلاة تلقائية مع تخصيص كامل للأوقات.</p>
-                </article>
-
-            </div>
-        </section>
-
-        <section id="social">
-            <div class="section-header">Socials</div>
-
-            <div class="social-grid">
-                <a href="https://discord.com/users/1356618809078841458" target="_blank" class="social-card">
-                    <i class="fa-brands fa-discord social-icon"></i>
-                    <span>l4</span>
-                </a>
-
-                <a href="https://www.instagram.com/0qyl" target="_blank" class="social-card">
-                    <i class="fa-brands fa-instagram social-icon"></i>
-                    <span>0qyl</span>
-                </a>
-
-                <a href="https://tellonym.me/mv" target="_blank" class="social-card">
-                    <i class="fa-solid fa-comment-dots social-icon"></i>
-                    <span>mv</span>
-                </a>
-            </div>
-        </section>
-
-    </div>
-
-    <footer>
-        <p class="footer-terminal">sys.admin@l4:~$ connection_established --latency=<span id="ping-latency" class="latency-text">12ms</span></p>
-        <p>© 2026 | by l4</p>
-    </footer>
-
-    <div class="modal-overlay" id="projectModal">
-        <div class="modal-content">
-            <button class="modal-close" id="modalClose"><i class="fa-solid fa-times"></i></button>
-            <div class="modal-icon" id="modalIcon"><i class="fa-solid fa-code"></i></div>
-            <h2 class="modal-title" id="modalTitle"></h2>
-            <p class="modal-desc" id="modalDesc"></p>
-            <div class="modal-tech" id="modalTech"></div>
-            <a href="#" class="modal-link" id="modalLink" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i> GitHub</a>
+  </header>
+  <main class="container">
+    <section id="home" class="hero">
+      <div class="hero-panels">
+        <div class="terminal" dir="ltr">
+          <div class="terminal-head">
+            <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <time id="clock">--:--:--</time>
+          </div>
+          <p class="prompt">&gt; root@ZIYAD:~# ./startmvtem.sh</p>
+          <p class="terminal-line"><span id="terminalText"></span><span class="caret" aria-hidden="true"></span></p>
+          <p class="terminal-note" id="terminalNote"></p>
         </div>
+        <div class="presence" dir="ltr">
+          <div class="presence-head">
+            <span class="presence-title"><i class="fa-brands fa-discord" aria-hidden="true"></i> Discord Activity</span>
+            <span class="presence-state"><i id="presenceDot"></i><span id="presenceText">Connecting...</span></span>
+          </div>
+          <span id="presenceCustom"></span>
+          <div id="activities" class="activities"></div>
+        </div>
+      </div>
+      <div class="portrait" dir="ltr">
+        <div class="portrait-frame">
+          <span class="monogram" aria-hidden="true">Z</span>
+          <img id="avatar" alt="ZIYAD" hidden>
+        </div>
+        <div class="badge" title="AI + Coding + Cybersecurity" aria-label="AI, Coding, Cybersecurity">
+          <i class="fa-solid fa-microchip" aria-hidden="true"></i>
+          <i class="fa-solid fa-code" aria-hidden="true"></i>
+          <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+        </div>
+      </div>
+    </section>
+    <section id="about">
+      <div class="section-heading"><h2>About Me</h2></div>
+      <div class="about-box">
+        <p id="aboutLead" class="lead"></p>
+        <div id="focusGrid" class="focus-grid"></div>
+        <div class="skills-block">
+          <h3>Technologies I Work With</h3>
+          <div class="chips" id="skills"></div>
+        </div>
+      </div>
+    </section>
+    <section id="projects">
+      <div class="section-heading"><h2>Projects</h2></div>
+      <div id="projectGrid" class="project-grid"></div>
+    </section>
+    <section id="social">
+      <div class="section-heading"><h2>Socials</h2></div>
+      <div class="social-grid" dir="ltr">
+        <a href="https://discord.com/users/320399668301266954" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-discord" aria-hidden="true"></i><span>Discord <small>wordsatlast</small></span></a>
+        <a href="https://www.instagram.com/0qyl" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram" aria-hidden="true"></i><span>Instagram <small>0qyl</small></span></a>
+        <a href="https://tellonym.me/mv" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i><span>Tellonym <small>mv</small></span></a>
+      </div>
+    </section>
+  </main>
+  <footer dir="ltr">
+    <p class="footer-line">sys.admin@ZIYAD:~$ connection_established</p>
+    <p>© 2026 | by ZIYAD</p>
+  </footer>
+  <dialog id="projectDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-body">
+      <button type="button" class="close" id="closeDialog" aria-label="Close">×</button>
+      <div id="dialogIcon" class="dialog-art" aria-hidden="true"></div>
+      <h2 id="dialogTitle" dir="auto"></h2>
+      <p id="dialogDescription"></p>
+      <div id="dialogTech" class="chips" dir="ltr"></div>
+      <a id="dialogLink" target="_blank" rel="noopener noreferrer" hidden>GitHub ↗</a>
     </div>
+  </dialog>
+<script>window.activityFallbackIcons = {"356877880938070016": "data:image/png;base64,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"};</script>
+<script>
+window.portfolioContent = {
+  "projects": [
+    {
+      "name": "Neural Assistant",
+      "status": "beta",
+      "description": {
+        "ar": "مساعد محلي مبني على نماذج مخصصة.",
+        "en": "A locally hosted assistant built on custom models."
+      },
+      "details": {
+        "ar": "مساعد ذكاء اصطناعي يعمل محلياً باستخدام نماذج دُرّبت وحُسّنت على بيانات مخصصة. صُمّم لتقديم إجابات ضمن المهام التي دُرّب عليها.\n\nتتيح واجهة API ربط المساعد بتطبيقات أخرى وإرسال الطلبات إليه من أنظمة خارجية.",
+        "en": "A locally hosted AI assistant using models trained and fine-tuned on custom data. It is designed to answer questions in the areas covered by its training.\n\nIts API lets other applications send requests to the assistant."
+      },
+      "tech": [
+        "Python",
+        "PyTorch",
+        "Transformers",
+        "FastAPI"
+      ],
+      "link": "",
+      "icon": "fa-brain"
+    },
+    {
+      "name": "OSINT Recon",
+      "status": "dev",
+      "description": {
+        "ar": "منصة تجمع نتائج البحث المفتوح في تقرير واحد.",
+        "en": "A single report for open-source research findings."
+      },
+      "details": {
+        "ar": "يجمع المشروع نتائج البحث من المصادر المفتوحة ويضعها في تقرير موحّد. بدلاً من مراجعة النتائج في أماكن متفرقة يمكن قراءتها جنباً إلى جنب ضمن التقرير.",
+        "en": "The project brings findings from open sources into a unified report. Results can be reviewed together without switching between separate outputs."
+      },
+      "tech": [
+        "Python",
+        "AsyncIO",
+        "HTTPX",
+        "APIs"
+      ],
+      "link": "",
+      "icon": "fa-user-secret"
+    },
+    {
+      "name": "Ash Avatar",
+      "status": "dev",
+      "description": {
+        "ar": "معرض صور شخصية مع بحث وتصنيفات.",
+        "en": "An avatar gallery with search and categories."
+      },
+      "details": {
+        "ar": "منصة لتصفح الصور الشخصية والعثور على صور تناسب ذوقك. تعرض الصور ضمن تصنيفات واضحة وتتيح البحث مباشرة عندما تكون لديك فكرة عما تريده.\n\nالمشروع قيد التطوير.",
+        "en": "A gallery for browsing profile pictures and finding an image that fits your style. Categories help you explore the collection, while search takes you directly to what you have in mind.\n\nThe project is in development."
+      },
+      "tech": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "link": "",
+      "icon": "fa-images"
+    },
+    {
+      "name": "Server Protection Bot",
+      "status": "live",
+      "description": {
+        "ar": "تنبيهات لحظية للمشرفين عن نشاط السيرفر.",
+        "en": "Real-time server activity alerts for moderators."
+      },
+      "details": {
+        "ar": "يساعد البوت المشرفين على متابعة ما يحدث في السيرفر من خلال تنبيهات لحظية عن الأنشطة المشبوهة. يشمل عرضه أيضاً التنبيه إلى الإجراءات الإدارية الضارة والتعامل التلقائي مع الرسائل المزعجة.",
+        "en": "The bot gives moderators a live view of server activity through alerts about suspicious events. It also flags harmful moderation actions and automatically handles spam."
+      },
+      "tech": [
+        "JavaScript",
+        "Node.js",
+        "Discord.js"
+      ],
+      "link": "",
+      "icon": "fa-shield-halved"
+    },
+    {
+      "name": "Server Management Bot",
+      "status": "live",
+      "description": {
+        "ar": "أدوات إدارة ديسكورد مع سجلات وأذونات مرنة.",
+        "en": "Discord moderation tools with live logs and flexible permissions."
+      },
+      "details": {
+        "ar": "يجمع البوت أوامر الحظر والطرد والكتم والتايم أوت في مكان واحد. تُسجّل الإجراءات لحظياً حتى يستطيع المشرفون الرجوع إليها.\n\nيمكن ضبط الأذونات لكل سيرفر بحسب طريقة توزيع المسؤوليات بين المشرفين.",
+        "en": "The bot brings bans, kicks, mutes and timeouts into one place. Actions are logged as they happen so moderators can review them later.\n\nPermissions can be adjusted for each server to match how its moderation team works."
+      },
+      "tech": [
+        "JavaScript",
+        "Node.js",
+        "Discord.js"
+      ],
+      "link": "",
+      "icon": "fa-gavel"
+    },
+    {
+      "name": "Music Bot",
+      "status": "live",
+      "description": {
+        "ar": "تشغيل موسيقى بفلاتر وطابور مشترك.",
+        "en": "Music playback with audio filters and a shared queue."
+      },
+      "details": {
+        "ar": "يشغّل البوت الموسيقى داخل ديسكورد ويتيح للأعضاء إدارة طابور التشغيل المشترك. يدعم فلاتر صوتية مثل الباس و8D والإيكو لتغيير تجربة الاستماع.",
+        "en": "The bot plays music in Discord and lets members manage a shared playback queue. Audio filters such as bass, 8D and echo offer different listening effects."
+      },
+      "tech": [
+        "JavaScript",
+        "Node.js",
+        "Discord.js"
+      ],
+      "link": "",
+      "icon": "fa-music"
+    },
+    {
+      "name": "Tellonym Bot",
+      "status": "live",
+      "description": {
+        "ar": "عرض تفاعلي لحساب تلينيوم داخل ديسكورد.",
+        "en": "An interactive Tellonym profile inside Discord."
+      },
+      "details": {
+        "ar": "يعرض البوت حساب تلينيوم في رسالة تفاعلية داخل ديسكورد. تظهر فيها صورة الحساب وعدد المتابعين وآخر الرسائل والرسالة الأكثر تفاعلاً. تتحدث البيانات تلقائياً.",
+        "en": "The bot displays a Tellonym profile in an interactive Discord message. The view includes the profile picture, follower count, recent messages and the message with the most interaction. The data updates automatically."
+      },
+      "tech": [
+        "JavaScript",
+        "Node.js",
+        "Discord.js"
+      ],
+      "link": "",
+      "icon": "fa-comment-dots"
+    },
+    {
+      "name": "Avatar Bot",
+      "status": "live",
+      "description": {
+        "ar": "معاينة الصور الشخصية والبنرات وتنزيلها.",
+        "en": "Preview and download profile pictures and banners."
+      },
+      "details": {
+        "ar": "يتيح البوت معاينة الصورة الشخصية أو البنر بجودة عالية قبل التنزيل. يمكن تنفيذ المعاينة والتنزيل من داخل سيرفر ديسكورد.",
+        "en": "Members can preview a profile picture or banner in high quality before downloading it. Both actions happen inside the Discord server."
+      },
+      "tech": [
+        "JavaScript",
+        "Node.js",
+        "Discord.js"
+      ],
+      "link": "",
+      "icon": "fa-circle-user"
+    },
+    {
+      "name": "Adhkar Bot",
+      "status": "live",
+      "description": {
+        "ar": "أذكار وتذكيرات صلاة بمواعيد قابلة للتخصيص.",
+        "en": "Adhkar and prayer reminders on customizable schedules."
+      },
+      "details": {
+        "ar": "يرسل البوت الأذكار وتذكيرات الصلاة والدعاء تلقائياً. يدعم أكثر من سيرفر ويمكن ضبط أوقات الإشعارات لكل واحد منها بشكل مستقل.",
+        "en": "The bot automatically sends adhkar, prayer reminders and supplications. It supports multiple servers, each with its own notification schedule."
+      },
+      "tech": [
+        "JavaScript",
+        "Node.js",
+        "Discord.js"
+      ],
+      "link": "",
+      "icon": "fa-hands-praying"
+    }
+  ],
+  "about": [
+    {
+      "ar": "أنا زياد طالب مبتعث متخصص في الذكاء الاصطناعي والأمن السيبراني.",
+      "en": "I'm Ziyad, a scholarship student specializing in AI and cybersecurity."
+    },
+    {
+      "ar": "أبني مواقع سريعة وسهلة الاستخدام\nبتصميم يناسب الجوال والكمبيوتر.",
+      "en": "I build fast and easy-to-use websites\nfor phones and desktops."
+    },
+    {
+      "ar": "أطوّر بوتات لإدارة سيرفرات ديسكورد\nوأتمتة المهام اليومية مثل التذكيرات.",
+      "en": "I build Discord bots for server management\nand routine tasks such as reminders."
+    },
+    {
+      "ar": "أنظّم المعلومات المتاحة للعامة\nفي تقارير واضحة وسهلة المراجعة.",
+      "en": "I organize public information\ninto clear and readable reports."
+    },
+    {
+      "ar": "أدرّب نماذج على بيانات مخصصة\nوأستخدمها في تطبيقات مثل المساعدات المحلية.",
+      "en": "I train models on custom data\nfor applications such as local assistants."
+    }
+  ]
+};
 
-    <script>
-        const DISCORD_USER_ID = "1356618809078841458";
-        const AVATAR_CACHE_KEY = 'l4_discord_avatar_v1';
-        const DEFAULT_AVATAR = 'https://cdn.discordapp.com/embed/avatars/0.png';
-        const avatarImg = document.getElementById('discordAvatar');
+</script>
+<script>
+window.projectArtwork = function projectArtwork(index, scope = 'card') {
+  const id = scope + 'Cover' + index;
+  const pale = '#c7c7c7';
+  const mid = '#787878';
+  const dark = '#363636';
+  const black = '#191919';
+  const hatch = 'url(#' + id + 'hatch)';
+  const shape = (d, fill = dark, stroke = mid, width = 1.3) =>
+    '<path d="' + d + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + width + '" stroke-linejoin="round" stroke-linecap="round"/>';
+  const circle = (x,y,r,fill=pale,stroke='none',width=1) =>
+    '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + width + '"/>';
+  const line = (x,y,X,Y,stroke=mid,width=1) =>
+    shape('M'+x+' '+y+'L'+X+' '+Y,'none',stroke,width);
+  const group = (transform,body) => '<g transform="' + transform + '">' + body + '</g>';
+  const portrait = (x,y,r,fill) =>
+    circle(x,y-r*.32,r*.29,fill) +
+    shape('M'+(x-r*.64)+' '+(y+r*.62)+'q0 '+(-r*.66)+' '+(r*.64)+' '+(-r*.66)+'t'+(r*.64)+' '+(r*.66)+'z',fill,fill,1);
+  const layer = (y) => shape('M119 '+y+'l61 -22 61 22-61 23z',dark,pale) +
+    shape('M119 '+y+'l61 23 61 -23v8l-61 23-61 -23z',hatch,mid);
+  const drawings = [
+    () => {
+      let s = layer(107) + layer(82) + layer(57);
+      [[145,57],[169,48],[193,55],[215,57],[180,68]].forEach(([x,y]) => {
+        s += circle(x,y,3.2,pale,black,1);
+      });
+      s += shape('M145 57l24 -9 24 7 22 2-35 11-35-11','none',pale,1.4);
+      return s;
+    },
+    () => {
+      let s = shape('M122 42l78 -9 21 17v75l-78 10-21-18z',hatch,mid) +
+        shape('M115 37l78 -9 22 18v76l-78 17-22-18z',dark,pale) +
+        shape('M193 28v19l22 -1',black,pale);
+      [0,1,2,3].forEach(n => { s += line(129,54+n*10,181,48+n*10,mid,1.5); });
+      s += circle(211,98,19,black,pale,3) + circle(211,98,13,dark,mid,1) +
+        shape('M224 111l16 17 5-5-16-17z',pale,pale);
+      return s;
+    },
+    () => {
+      let s = group('rotate(-15 150 83)',shape('M120 43h55v78h-55z',dark,mid) +
+        circle(147,77,20,black,mid) + portrait(147,77,20,mid));
+      s += group('rotate(15 210 83)',shape('M184 43h55v78h-55z',hatch,mid) +
+        circle(211,77,20,black,mid) + portrait(211,77,20,pale));
+      s += shape('M151 32h58v96h-58z',dark,pale,1.8) +
+        circle(180,70,23,black,pale,1.5) + portrait(180,70,23,pale) +
+        line(164,108,196,108,mid,2);
+      return s;
+    },
+    () => {
+      let s = shape('M124 109l57 -20 57 20-57 22z',hatch,mid) +
+        shape('M145 45l35 -13 35 13v33q0 26-35 42-35-16-35-42z',dark,pale,2) +
+        shape('M180 32l35 13v33q0 26-35 42z',hatch,mid) +
+        shape('M157 76l15 15 27-31','none',pale,4);
+      return s;
+    },
+    () => {
+      const block = (x,y) => shape('M'+x+' '+y+'l27 -11 27 11-27 12z',pale,mid) +
+        shape('M'+x+' '+y+'l27 12v27l-27-12z',dark,pale) +
+        shape('M'+(x+27)+' '+(y+12)+'l27 -12v27l-27 12z',hatch,mid) +
+        line(x+5,y+10,x+21,y+17,mid);
+      return block(121,60) + block(175,60) + block(148,88) + block(148,34);
+    },
+    () => {
+      let s = circle(166,83,48,dark,pale,1.5);
+      [40,35,30,25,20].forEach(r => { s += circle(166,83,r,'none',mid,.8); });
+      s += circle(166,83,13,pale,mid) + circle(166,83,3,black);
+      [9,18,29,43,31,17,25,38,22,10].forEach((h,n) => {
+        const x=207+n*5;
+        s += shape('M'+x+' '+(83-h/2)+'h3v'+h+'h-3z',n<5?pale:mid,'none',0);
+      });
+      return s;
+    },
+    () => {
+      let s = shape('M157 64h72q9 0 9 9v29q0 9-9 9h-23l-15 13v-13h-34q-9 0-9-9V73q0-9 9-9z',hatch,mid) +
+        shape('M129 40h74q9 0 9 9v35q0 9-9 9h-38l-19 16V93h-17q-9 0-9-9V49q0-9 9-9z',dark,pale,1.8);
+      [145,165,185].forEach(x => { s += circle(x,67,4,pale); });
+      return s;
+    },
+    () => {
+      let s = shape('M146 39l65 -9 14 10v83l-65 10-14-10z',hatch,mid) +
+        shape('M135 46l65 -9 14 10v83l-65 10-14-10z',dark,pale,1.8) +
+        shape('M135 46l14 10 65-9M149 56v84','none',mid);
+      s += circle(179,79,18,black,pale,1.5) + portrait(179,79,18,pale) +
+        line(160,115,200,109,mid,2);
+      return s;
+    },
+    () => {
+      let s = shape('M115 68q34-10 65 12 31-22 65-12v43q-34-10-65 12-31-22-65-12z',hatch,mid) +
+        shape('M119 59q32-9 61 14 29-23 61-14v43q-32-9-61 14-29-23-61-14z',dark,pale,1.8) +
+        line(180,73,180,116,pale);
+      [0,1,2].forEach(n => {
+        s += shape('M130 '+(70+n*8)+'q20-3 39 11M191 '+(81+n*8)+'q19-14 39-11','none',mid,.9);
+      });
+      s += shape('M177 26a14 14 0 1 0 17 18 12 12 0 0 1-17-18z',pale,pale);
+      return s;
+    }
+  ];
+  return '<svg viewBox="0 0 360 174" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+    '<defs><pattern id="' + id + 'hatch" width="5" height="5" patternUnits="userSpaceOnUse">' +
+    '<rect width="5" height="5" fill="#292929"/><path d="M0 5L5 0" stroke="#656565" stroke-width=".8"/></pattern></defs>' +
+    '<rect width="360" height="174" fill="#171717"/>' +
+    '<g fill="none" stroke="#292929" stroke-width="1"><circle cx="180" cy="87" r="71"/><circle cx="180" cy="87" r="83"/>' +
+    '<path d="M26 87h38m232 0h38M180 0v13m0 148v13"/></g>' +
+    '<ellipse cx="180" cy="151" rx="70" ry="4" fill="#101010"/>' +
+    '<g class="art-object">' + drawings[index % drawings.length]() + '</g></svg>';
+};
 
-        avatarImg.addEventListener('load', () => avatarImg.classList.add('loaded'));
+</script>
+<script>
+(() => {
+  'use strict';
 
-        async function refreshAvatar() {
-            try {
-                const res = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`, { cache: 'no-store' });
-                const json = await res.json();
-                if (!json.success || !json.data || !json.data.discord_user) throw new Error('no data');
+  const $ = (id) => document.getElementById(id);
+  const content = window.portfolioContent;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const discordId = '320399668301266954';
+  const presenceLabels = {
+    online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb', offline: 'Offline',
+    connecting: 'Connecting…', none: 'No activity right now'
+  };
+  const focus = [
+    'Web Development', 'Discord Bots', 'OSINT & Security', 'AI & Training'
+  ];
+  const focusMarks = [
+    '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M1 20h22M8 10l-2 2 2 2m8-4 2 2-2 2"/>',
+    '<rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 7V4m-2 12h4"/><circle cx="8.5" cy="12" r="1"/><circle cx="15.5" cy="12" r="1"/>',
+    '<path d="M5 3h10l4 4v14H5zM15 3v5h4M8 11h7m-7 4h5m-5 3h4"/>',
+    '<path d="M12 3l8 5v8l-8 5-8-5V8zM4 8l8 5 8-5m-8 5v8"/><circle cx="12" cy="8" r="1.5"/>'
+  ];
+  const skills = ['JavaScript', 'Node.js', 'Discord.js', 'Python', 'HTML', 'C', 'C++', 'Linux', 'Git', 'PyTorch', 'APIs'];
+  let lang = 'ar';
+  let presence = null;
+  let selectedProject = null;
 
-                const user = json.data.discord_user;
-                let newUrl;
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
 
-                if (!user.avatar) {
-                    newUrl = DEFAULT_AVATAR;
-                } else {
-                    const ext = user.avatar.startsWith('a_') ? 'gif' : 'png';
-                    newUrl = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=512`;
-                }
+  function icon(name) {
+    const node = element('i', 'fa-solid ' + name);
+    node.setAttribute('aria-hidden', 'true');
+    return node;
+  }
 
-                const cached = localStorage.getItem(AVATAR_CACHE_KEY);
-                if (cached !== newUrl) {
-                    localStorage.setItem(AVATAR_CACHE_KEY, newUrl);
-                    avatarImg.src = newUrl;
-                } else if (!avatarImg.src || avatarImg.src !== newUrl) {
-                    avatarImg.src = newUrl;
-                }
-            } catch (e) {
-                if (!avatarImg.src || avatarImg.src === window.location.href) {
-                    avatarImg.src = DEFAULT_AVATAR;
-                }
-            }
+  function chips(values) {
+    const fragment = document.createDocumentFragment();
+    values.forEach((value) => fragment.append(element('span', '', value)));
+    return fragment;
+  }
+
+  function explanation(node, text) {
+    node.textContent = text;
+    node.lang = lang;
+    node.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    return node;
+  }
+
+  function renderAbout() {
+    explanation($('aboutLead'), content.about[0][lang]);
+    $('focusGrid').replaceChildren();
+    focus.forEach((title, index) => {
+      const card = element('div', 'focus-card');
+      const headingRow = element('div', 'focus-heading');
+      const mark = element('span', 'focus-mark');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + focusMarks[index] + '</svg>';
+      const heading = element('h3', '', title);
+      heading.dir = 'ltr';
+      headingRow.append(mark, heading);
+      card.append(headingRow, explanation(element('p'), content.about[index + 1][lang]));
+      $('focusGrid').append(card);
+    });
+    $('skills').replaceChildren(chips(skills));
+    $('skills').dir = 'ltr';
+  }
+
+  function renderProjects() {
+    const grid = $('projectGrid');
+    grid.replaceChildren();
+    content.projects.forEach((project, index) => {
+      const card = element('article', 'project-card');
+      const art = element('div', 'project-art');
+      art.innerHTML = window.projectArtwork(index);
+      const top = element('div', 'project-top');
+      const status = element('span', 'status');
+      status.dataset.status = project.status;
+      status.textContent = { live: 'Completed', beta: 'Beta', dev: 'In Development' }[project.status] || project.status;
+      top.append(status);
+      const title = element('h3');
+      title.dir = 'ltr';
+      const button = element('button', 'project-open', project.name);
+      button.type = 'button';
+      button.addEventListener('click', () => openProject(index));
+      title.append(button);
+      const description = explanation(element('p'), project.description[lang]);
+      const tags = element('div', 'chips');
+      tags.append(chips(project.tech));
+      card.append(art, top, title, description, tags);
+      addTilt(card);
+      grid.append(card);
+    });
+  }
+
+  function openProject(index) {
+    selectedProject = index;
+    const project = content.projects[index];
+    $('dialogIcon').innerHTML = window.projectArtwork(index, 'dialog');
+    $('dialogTitle').textContent = project.name;
+    explanation($('dialogDescription'), project.details[lang]);
+    $('dialogTech').replaceChildren(chips(project.tech));
+    const link = $('dialogLink');
+    link.hidden = !project.link;
+    if (project.link) link.href = project.link;
+    $('projectDialog').showModal();
+  }
+
+  $('closeDialog').addEventListener('click', () => $('projectDialog').close());
+  $('projectDialog').addEventListener('close', () => { selectedProject = null; });
+  $('projectDialog').addEventListener('click', (event) => {
+    if (event.target === $('projectDialog')) {
+      const rect = $('projectDialog').getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+        $('projectDialog').close();
+      }
+    }
+  });
+
+  function setLanguage(next) {
+    lang = next;
+    $('language').textContent = lang === 'ar' ? 'EN' : 'AR';
+    $('language').setAttribute('aria-label', lang === 'ar' ? 'Switch explanations to English' : 'Switch explanations to Arabic');
+    renderAbout();
+    renderProjects();
+    if (selectedProject !== null) explanation($('dialogDescription'), content.projects[selectedProject].details[lang]);
+  }
+  $('language').addEventListener('click', () => setLanguage(lang === 'ar' ? 'en' : 'ar'));
+
+  function closeMenu() {
+    $('navLinks').classList.remove('open');
+    $('menu').setAttribute('aria-expanded', 'false');
+  }
+  $('menu').addEventListener('click', () => {
+    const open = $('navLinks').classList.toggle('open');
+    $('menu').setAttribute('aria-expanded', String(open));
+  });
+  document.querySelectorAll('.nav-links a').forEach((link) => link.addEventListener('click', closeMenu));
+  const navSections = Array.from(document.querySelectorAll('main section[id]'));
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
+  let navFrame = 0;
+  function updateActiveSection() {
+    navFrame = 0;
+    const header = document.querySelector('.site-header');
+    const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const threshold = Math.max(header.getBoundingClientRect().bottom + 28, scrollPadding + 8);
+    let current = navSections[0];
+    navSections.forEach((section) => {
+      if (section.getBoundingClientRect().top <= threshold) current = section;
+    });
+    const page = document.documentElement;
+    if (window.scrollY + window.innerHeight >= page.scrollHeight - 3) {
+      current = navSections[navSections.length - 1];
+    }
+    navLinks.forEach((link) => {
+      if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  function scheduleNavUpdate() {
+    if (!navFrame) navFrame = requestAnimationFrame(updateActiveSection);
+  }
+  window.addEventListener('scroll', scheduleNavUpdate, { passive: true });
+  window.addEventListener('resize', scheduleNavUpdate);
+  window.addEventListener('load', scheduleNavUpdate);
+  scheduleNavUpdate();
+
+  function addTilt(card) {
+    card.addEventListener('pointermove', (event) => {
+      if (reducedMotion.matches || event.pointerType !== 'mouse') return;
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - .5;
+      const y = (event.clientY - rect.top) / rect.height - .5;
+      card.style.transform = 'perspective(900px) rotateX(' + (-y * 7) + 'deg) rotateY(' + (x * 7) + 'deg) translateY(-3px)';
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  }
+  const glow = document.querySelector('.cursor-glow');
+  document.addEventListener('pointermove', (event) => {
+    if (reducedMotion.matches || event.pointerType !== 'mouse') return;
+    if (event.target.closest('.presence')) {
+      document.body.classList.remove('pointer-active');
+      return;
+    }
+    glow.style.left = event.clientX + 'px';
+    glow.style.top = event.clientY + 'px';
+    document.body.classList.add('pointer-active');
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => document.body.classList.remove('pointer-active'));
+
+  function updateClock() {
+    $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour12: false });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  const terminalLines = [
+      ['Initializing portfolio...', 'Loading project archive'],
+      ['Projects are ready.', 'Explore Neural Assistant'],
+      ['Loading developer profile...', 'Web · Discord · AI'],
+      ['Project index ready.', 'Select a project to open']
+  ];
+  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  async function animateTerminal() {
+    let index = 0;
+    while (true) {
+      const [line, note] = terminalLines[index];
+      $('terminalNote').textContent = '';
+      if (reducedMotion.matches) {
+        $('terminalText').textContent = line;
+      } else {
+        $('terminalText').textContent = '';
+        for (const char of line) {
+          $('terminalText').textContent += char;
+          await delay(32);
         }
+      }
+      $('terminalNote').textContent = '> ' + note;
+      await delay(4500);
+      index = (index + 1) % terminalLines.length;
+    }
+  }
 
-        (function() {
-            const cached = localStorage.getItem(AVATAR_CACHE_KEY);
-            if (cached) avatarImg.src = cached;
-        })();
+  function duration(ms) {
+    const seconds = Math.max(0, Math.floor(ms / 1000));
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor(seconds % 3600 / 60);
+    return (hours ? hours + ':' : '') + String(minutes).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+  }
 
-        window.addEventListener('load', () => {
-            refreshAvatar();
-            setInterval(refreshAvatar, 60000);
+  const appIconCache = new Map();
+  const bundledActivityIcons = window.activityFallbackIcons || {
+    '356877880938070016': 'assets/activity/rocket-league.png'
+  };
+
+  function activityArt(activity, size = 'large_image') {
+    if (activity.album_art_url) return activity.album_art_url;
+    const image = activity.assets && activity.assets[size];
+    if (!image) return '';
+    if (image.startsWith('spotify:')) return 'https://i.scdn.co/image/' + image.slice(8);
+    if (image.startsWith('mp:external/')) return 'https://media.discordapp.net/external/' + image.slice(12);
+    if (image.startsWith('mp:')) return 'https://media.discordapp.net/' + image.slice(3);
+    return activity.application_id ? 'https://cdn.discordapp.com/app-assets/' + activity.application_id + '/' + image + '.png' : '';
+  }
+
+  function discordAppIcon(id) {
+    if (!/^\d+$/.test(id || '')) return Promise.resolve('');
+    if (!appIconCache.has(id)) {
+      const request = (async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          const response = await fetch('https://discord.com/api/v10/applications/' + id + '/rpc', {
+            signal: controller.signal, credentials: 'omit'
+          });
+          if (!response.ok) return '';
+          const app = await response.json();
+          return app.icon ? 'https://cdn.discordapp.com/app-icons/' + id + '/' + app.icon + '.png?size=128' : '';
+        } catch {
+          return '';
+        } finally {
+          clearTimeout(timer);
+        }
+      })();
+      appIconCache.set(id, request);
+    }
+    return appIconCache.get(id);
+  }
+
+  function showActivityArt(container, data, activity) {
+    const id = activity.application_id || '';
+    const sources = [...new Set([
+      activityArt(data), activityArt(activity, 'small_image'), bundledActivityIcons[id]
+    ].filter(Boolean))];
+    const image = element('img');
+    image.alt = '';
+    let index = 0;
+    image.addEventListener('error', () => {
+      image.remove();
+      next();
+    });
+    function next() {
+      if (index < sources.length) {
+        image.src = sources[index++];
+        container.append(image);
+      } else {
+        discordAppIcon(id).then((url) => {
+          if (!url) return;
+          const fallback = element('img');
+          fallback.alt = '';
+          fallback.addEventListener('error', () => fallback.remove(), { once: true });
+          fallback.src = url;
+          container.append(fallback);
         });
+      }
+    }
+    next();
+  }
 
-        const cursorGlow = document.querySelector('.cursor-glow');
-
-        window.addEventListener('mousemove', (e) => {
-            cursorGlow.style.left = `${e.clientX}px`;
-            cursorGlow.style.top = `${e.clientY}px`;
-        });
-
-        window.addEventListener('touchmove', (e) => {
-            cursorGlow.style.left = `${e.touches[0].clientX}px`;
-            cursorGlow.style.top = `${e.touches[0].clientY}px`;
-        }, { passive: true });
-
-        window.addEventListener('mousedown', () => cursorGlow.classList.add('click-effect'));
-        window.addEventListener('mouseup', () => cursorGlow.classList.remove('click-effect'));
-        window.addEventListener('touchstart', () => cursorGlow.classList.add('click-effect'), { passive: true });
-        window.addEventListener('touchend', () => cursorGlow.classList.remove('click-effect'));
-
-        document.addEventListener('contextmenu', (e) => e.preventDefault());
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'F12') e.preventDefault();
-            if (e.ctrlKey && e.shiftKey && e.key === 'I') e.preventDefault();
-            if (e.ctrlKey && e.shiftKey && e.key === 'J') e.preventDefault();
-            if (e.ctrlKey && e.key === 'u') e.preventDefault();
-            if (e.ctrlKey && e.key === 's') e.preventDefault();
-        });
-
-        document.addEventListener('dragstart', (e) => e.preventDefault());
-
-        (function() {
-            const botPatterns = [
-                'bot', 'crawler', 'spider', 'slurp', 'bingbot', 'googlebot',
-                'yandex', 'baidu', 'duckduckbot', 'facebot', 'ia_archiver',
-                'petalbot', 'semrush', 'ahrefs', 'mj12', 'screaming'
-            ];
-            const ua = navigator.userAgent.toLowerCase();
-
-            for (let pattern of botPatterns) {
-                if (ua.includes(pattern)) {
-                    document.body.innerHTML = '<h1 style="color:white;text-align:center;margin-top:50vh;">Access Denied</h1>';
-                    break;
-                }
-            }
-        })();
-
-        const navbar = document.getElementById('navbar');
-
-        window.addEventListener('scroll', () => {
-            if (window.scrollY < 50) navbar.classList.add('nav-colored');
-            else navbar.classList.remove('nav-colored');
-        });
-
-        const sections = document.querySelectorAll('section');
-        const navItems = document.querySelectorAll('.nav-links a');
-
-        window.addEventListener('scroll', () => {
-            let current = '';
-
-            sections.forEach(section => {
-                const sectionTop = section.offsetTop;
-                if (window.scrollY >= sectionTop - 250) current = section.getAttribute('id');
-            });
-
-            if (window.innerHeight + Math.round(window.scrollY) >= document.body.offsetHeight - 50) {
-                current = 'social';
-            }
-
-            navItems.forEach(item => {
-                item.classList.remove('active-link');
-                if (current && item.getAttribute('href').includes(current)) {
-                    item.classList.add('active-link');
-                }
-            });
-        });
-
-        const menuBtn = document.getElementById('menuBtn');
-        const navLinks = document.getElementById('navLinks');
-
-        menuBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            navLinks.classList.toggle('active');
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!navLinks.contains(e.target) && !menuBtn.contains(e.target)) {
-                navLinks.classList.remove('active');
-            }
-        });
-
-        navLinks.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => navLinks.classList.remove('active'));
-        });
-
-        function updateTime() {
-            const now = new Date();
-            const options = {
-                timeZone: 'Asia/Riyadh',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: true
-            };
-            document.getElementById('terminal-clock').innerText = new Intl.DateTimeFormat('en-US', options).format(now);
+  function renderPresence() {
+    const state = presence ? (presence.discord_status || 'offline') : '';
+    $('presenceDot').dataset.state = state;
+    $('presenceText').textContent = state ? (presenceLabels[state] || state) : presenceLabels.connecting;
+    const activities = presence && Array.isArray(presence.activities) ? presence.activities : [];
+    const custom = activities.find((activity) => activity.type === 4);
+    $('presenceCustom').textContent = custom ? (custom.state || '') : '';
+    const list = $('activities');
+    list.replaceChildren();
+    const visible = activities.filter((activity) => activity.type !== 4).slice(0, 3);
+    if (!presence) return;
+    if (state === 'offline' || !visible.length) {
+      list.append(element('span', '', presenceLabels.none));
+      return;
+    }
+    visible.forEach((activity) => {
+      const spotify = activity.type === 2 && presence.spotify ? presence.spotify : null;
+      const data = spotify || activity;
+      const row = element('div', 'activity');
+      const artwork = element('div', 'activity-art');
+      artwork.append(icon(spotify ? 'fa-music' : activity.type === 0 ? 'fa-gamepad' : 'fa-layer-group'));
+      showActivityArt(artwork, data, activity);
+      row.append(artwork);
+      const copy = element('div', 'activity-copy');
+      copy.append(element('strong', '', spotify ? spotify.song : activity.name));
+      const detail = spotify ? spotify.artist : activity.details;
+      if (detail) copy.append(element('span', '', detail));
+      if (!spotify && activity.state) copy.append(element('span', '', activity.state));
+      const times = data.timestamps || {};
+      if (times.start) {
+        const elapsed = element('span', 'elapsed');
+        elapsed.dataset.start = String(times.start);
+        if (times.end) {
+          const progress = element('progress', 'progress');
+          progress.max = Math.max(1, times.end - times.start);
+          progress.dataset.start = String(times.start);
+          const timing = element('div', 'activity-timing');
+          const total = element('span', 'activity-total', duration(times.end - times.start));
+          timing.append(progress, elapsed, total);
+          copy.append(timing);
+        } else {
+          copy.append(elapsed);
         }
-
-        setInterval(updateTime, 1000);
-        updateTime();
-
-        const animatedLogElement = document.getElementById('animated-log');
-        const dynamicLogElement = document.getElementById('dynamic-log');
-
-        function sleep(ms) {
-            return new Promise(resolve => setTimeout(resolve, ms));
-        }
-
-        function typeWriterPromise(text, isError, element) {
-            return new Promise((resolve) => {
-                element.style.color = isError ? 'var(--terminal-red)' : 'var(--terminal-green)';
-                element.innerHTML = '> ';
-                let i = 0;
-
-                function type() {
-                    if (i < text.length) {
-                        element.innerHTML += text.charAt(i);
-                        i++;
-                        setTimeout(type, 40);
-                    } else {
-                        element.innerHTML += ' <span class="blinking-cursor"></span>';
-                        resolve();
-                    }
-                }
-
-                type();
-            });
-        }
-
-        const sessions = [
-            {
-                logs: [
-                    { text: 'Mounting file systems...', error: false },
-                    { text: 'Loading AI core modules...', error: false },
-                    { text: '[ERROR] Access Denied. Bypassing firewall...', error: true },
-                    { text: 'Bypass successful. Syncing data...', error: false },
-                    { text: 'Fetching user preferences...', error: false },
-                    { text: '[WARN] Memory leak detected in script.js', error: true },
-                    { text: 'System fully operational.', error: false }
-                ],
-                dynamicUpdates: [
-                    'System status: operational',
-                    'CPU load: 12% normal',
-                    'Memory usage: 42%',
-                    'Network: stable latency 15ms',
-                    'Firewall: active 3 blocked attempts'
-                ]
-            },
-            {
-                logs: [
-                    { text: 'Initializing security protocols...', error: false },
-                    { text: 'Checking kernel integrity...', error: false },
-                    { text: '[CRITICAL] Rootkit detected in sys kernel', error: true },
-                    { text: 'Quarantining malicious files...', error: false },
-                    { text: 'Restoring from backup...', error: false },
-                    { text: 'Integrity check passed.', error: false }
-                ],
-                dynamicUpdates: [
-                    'Threat neutralized: 2 files quarantined',
-                    'System scan: 100% complete',
-                    'No further threats found',
-                    'Logs uploaded to secure server'
-                ]
-            },
-            {
-                logs: [
-                    { text: 'Connecting to secure shell...', error: false },
-                    { text: 'Authenticating user: l4', error: false },
-                    { text: '[WARN] Unusual login attempt blocked', error: true },
-                    { text: 'Two factor authentication successful', error: false },
-                    { text: 'Access granted. Welcome back.', error: false }
-                ],
-                dynamicUpdates: [
-                    'Last login: today at 14:32:07',
-                    'New IP whitelisted: 203.0.113.7',
-                    'Session timeout set to 30 minutes',
-                    'Encrypted channel established'
-                ]
-            }
-        ];
-
-        let sessionIndex = 0;
-
-        async function runSession(session) {
-            animatedLogElement.innerHTML = '';
-            dynamicLogElement.innerHTML = '';
-
-            for (let i = 0; i < session.logs.length; i++) {
-                const log = session.logs[i];
-                await typeWriterPromise(log.text, log.error, animatedLogElement);
-                await sleep(400);
-            }
-
-            for (let j = 0; j < session.dynamicUpdates.length; j++) {
-                dynamicLogElement.innerHTML = '> ' + session.dynamicUpdates[j] + ' <span class="blinking-cursor"></span>';
-                await sleep(1800);
-            }
-
-            dynamicLogElement.innerHTML = '';
-            await sleep(1000);
-        }
-
-        async function startTerminalLoop() {
-            while (true) {
-                await runSession(sessions[sessionIndex]);
-                sessionIndex = (sessionIndex + 1) % sessions.length;
-            }
-        }
-
-        window.addEventListener('load', () => startTerminalLoop());
-
-        setInterval(() => {
-            const latencyElement = document.getElementById('ping-latency');
-            const randomPing = Math.floor(Math.random() * (45 - 12 + 1)) + 12;
-            latencyElement.innerText = randomPing + 'ms';
-        }, 3000);
-
-        const langToggleDesktop = document.getElementById('langToggleDesktop');
-        const langToggleMobile = document.getElementById('langToggleMobile');
-        const translatableElements = document.querySelectorAll('[data-ar]');
-        let currentLang = 'ar';
-
-        function toggleLanguage() {
-            if (currentLang === 'ar') {
-                currentLang = 'en';
-                document.documentElement.lang = 'en';
-                document.documentElement.dir = 'ltr';
-                langToggleDesktop.innerText = 'AR';
-                langToggleMobile.innerText = 'AR';
-            } else {
-                currentLang = 'ar';
-                document.documentElement.lang = 'ar';
-                document.documentElement.dir = 'rtl';
-                langToggleDesktop.innerText = 'EN';
-                langToggleMobile.innerText = 'EN';
-            }
-
-            translatableElements.forEach(el => {
-                const translatedText = el.getAttribute(`data-${currentLang}`);
-                if (translatedText !== null) el.innerText = translatedText;
-            });
-        }
-
-        langToggleDesktop.addEventListener('click', toggleLanguage);
-
-        langToggleMobile.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleLanguage();
-        });
-
-        const projectCards = document.querySelectorAll('.project-card');
-        const activityCard = document.getElementById('activityCard');
-        const modalOverlay = document.getElementById('projectModal');
-        const modalClose = document.getElementById('modalClose');
-        const modalIcon = document.getElementById('modalIcon');
-        const modalTitle = document.getElementById('modalTitle');
-        const modalDesc = document.getElementById('modalDesc');
-        const modalTech = document.getElementById('modalTech');
-        const modalLink = document.getElementById('modalLink');
-
-        const STATUS_LABELS = { live: 'Live', dev: 'In Dev', beta: 'Beta' };
-
-        projectCards.forEach(card => {
-            const status = card.dataset.status;
-            if (status && !card.querySelector('.project-status')) {
-                const badge = document.createElement('span');
-                badge.className = 'project-status';
-                badge.dataset.status = status;
-                badge.innerHTML = `<span class="status-dot"></span><span>${STATUS_LABELS[status] || status}</span>`;
-                card.appendChild(badge);
-            }
-
-            const tech = card.dataset.tech;
-            if (tech && !card.querySelector('.project-tech-tags')) {
-                const tagsContainer = document.createElement('div');
-                tagsContainer.className = 'project-tech-tags';
-                tech.split(',').forEach(item => {
-                    const chip = document.createElement('span');
-                    chip.textContent = item.trim();
-                    tagsContainer.appendChild(chip);
-                });
-                card.appendChild(tagsContainer);
-            }
-
-            card.addEventListener('mousemove', (e) => {
-                if (window.innerWidth <= 768) return;
-                const rect = card.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-                const rotateX = ((y - centerY) / centerY) * -10;
-                const rotateY = ((x - centerX) / centerX) * 10;
-
-                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-                card.style.setProperty('--mouse-x', `${x}px`);
-                card.style.setProperty('--mouse-y', `${y}px`);
-            });
-
-            card.addEventListener('mouseleave', () => {
-                card.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)`;
-            });
-
-            card.addEventListener('click', () => openProjectModal(card));
-        });
-
-        activityCard.addEventListener('mousemove', (e) => {
-            if (window.innerWidth <= 768) return;
-            const rect = activityCard.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            const rotateX = ((y - centerY) / centerY) * -8;
-            const rotateY = ((x - centerX) / centerX) * 8;
-
-            activityCard.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-        });
-
-        activityCard.addEventListener('mouseleave', () => {
-            activityCard.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)`;
-        });
-
-
-        function openProjectModal(card) {
-            const lang = document.documentElement.lang || 'ar';
-            const suffix = lang === 'ar' ? 'Ar' : 'En';
-
-            const title = card.dataset.titleEn || card.querySelector('.project-title')?.textContent?.trim() || '';
-            const details = card.dataset[`details${suffix}`] || '';
-            const tech = card.dataset.tech || '';
-            const link = card.dataset.link || '';
-            const iconClass = card.dataset.icon || 'fa-code';
-
-            modalIcon.innerHTML = `<i class="fa-solid ${iconClass}"></i>`;
-            modalTitle.innerText = title;
-            modalDesc.innerText = details;
-
-            modalTech.innerHTML = '';
-
-            if (tech) {
-                tech.split(',').forEach(item => {
-                    const span = document.createElement('span');
-                    span.innerText = item.trim();
-                    modalTech.appendChild(span);
-                });
-            }
-
-            if (link && link.startsWith('https://')) {
-                modalLink.href = link;
-                modalLink.style.display = 'table';
-            } else {
-                modalLink.removeAttribute('href');
-                modalLink.style.display = 'none';
-            }
-
-            modalOverlay.classList.add('active');
-        }
-
-        function closeModal() {
-            modalOverlay.classList.remove('active');
-        }
-
-        modalClose.addEventListener('click', closeModal);
-
-        modalOverlay.addEventListener('click', (e) => {
-            if (e.target === modalOverlay) closeModal();
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modalOverlay.classList.contains('active')) closeModal();
-        });
-
-        const LANYARD_WS_URL = 'wss://api.lanyard.rest/socket';
-        const CODE_APPS = /visual studio|vs ?code|code - oss|vscodium|cursor|intellij|pycharm|webstorm|phpstorm|clion|rider|android studio|sublime|neovim|vim|atom|notepad\+\+|replit|codespaces|eclipse|zed|termux/i;
-
-        const ACTIVITY_TEXT = {
-            online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb', offline: 'Offline',
-            playing: 'Playing', listening: 'Listening to Spotify', watching: 'Watching',
-            streaming: 'Streaming', competing: 'Competing in', coding: 'Coding',
-            none: 'No activity right now', connecting: 'Connecting...'
-        };
-
-        const activityDot = document.getElementById('activityDot');
-        const activityStatusText = document.getElementById('activityStatusText');
-        const activityCustom = document.getElementById('activityCustom');
-        const activityList = document.getElementById('activityList');
-
-        let lanyardData = null;
-        let lanyardSocket = null;
-        let lanyardHeartbeat = null;
-
-        function escapeHTML(value) {
-            return String(value == null ? '' : value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function formatDuration(ms) {
-            const total = Math.floor(Math.max(0, ms) / 1000);
-            const h = Math.floor(total / 3600);
-            const m = Math.floor((total % 3600) / 60);
-            const s = total % 60;
-            const pad = (n) => String(n).padStart(2, '0');
-            return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
-        }
-
-        function getActivityArt(activity) {
-            const assets = activity.assets;
-            if (assets && assets.large_image) {
-                const img = assets.large_image;
-                if (img.startsWith('mp:external/')) return 'https://media.discordapp.net/external/' + img.slice(12);
-                if (img.startsWith('mp:')) return 'https://media.discordapp.net/' + img.slice(3);
-                if (activity.application_id) return `https://cdn.discordapp.com/app-assets/${activity.application_id}/${img}.png`;
-            }
-            return '';
-        }
-
-        function getActivityKind(activity) {
-            if (activity.id === 'spotify:1' || activity.type === 2) return 'listening';
-            if (CODE_APPS.test(activity.name || '')) return 'coding';
-            if (activity.type === 1) return 'streaming';
-            if (activity.type === 3) return 'watching';
-            if (activity.type === 5) return 'competing';
-            return 'playing';
-        }
-
-        function getKindIcon(kind) {
-            return {
-                listening: 'fa-music',
-                coding: 'fa-code',
-                streaming: 'fa-tower-broadcast',
-                watching: 'fa-eye',
-                competing: 'fa-trophy',
-                playing: 'fa-gamepad'
-            }[kind] || 'fa-gamepad';
-        }
-
-        function buildActivityItem(activity, t) {
-            const kind = getActivityKind(activity);
-            const spotify = kind === 'listening' && lanyardData.listening_to_spotify && lanyardData.spotify ? lanyardData.spotify : null;
-            const art = spotify ? spotify.album_art_url : getActivityArt(activity);
-            const start = spotify ? spotify.timestamps.start : (activity.timestamps && activity.timestamps.start) || 0;
-            const end = spotify ? spotify.timestamps.end : (activity.timestamps && activity.timestamps.end) || 0;
-
-            const name = spotify ? spotify.song : activity.name;
-            const line1 = spotify ? spotify.artist.replace(/;/g, ',') : (activity.details || '');
-            const line2 = spotify ? spotify.album : (activity.state || '');
-
-            let timeHTML = '';
-
-            if (spotify || (start && end)) {
-                timeHTML = `<div class="activity-time"><span data-role="cur">00:00</span><div class="activity-bar"><span data-role="bar"></span></div><span data-role="total">${formatDuration(end - start)}</span></div>`;
-            } else if (start) {
-                timeHTML = `<div class="activity-time"><i class="fa-regular fa-clock"></i><span data-role="elapsed">00:00</span></div>`;
-            }
-
-            return `
-                <div class="activity-item" data-start="${start}" data-end="${end}">
-                    <div class="activity-art">
-                        <i class="fa-solid ${getKindIcon(kind)}"></i>
-                        ${art ? `<img src="${escapeHTML(art)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
-                    </div>
-                    <div class="activity-info">
-                        <span class="activity-type">${t[kind]}</span>
-                        <h4 class="activity-name">${escapeHTML(name)}</h4>
-                        ${line1 ? `<p class="activity-line">${escapeHTML(line1)}</p>` : ''}
-                        ${line2 ? `<p class="activity-line">${escapeHTML(line2)}</p>` : ''}
-                        ${timeHTML}
-                    </div>
-                </div>`;
-        }
-
-        function renderActivity() {
-            const t = ACTIVITY_TEXT;
-
-            if (!lanyardData) {
-                activityDot.dataset.s = 'offline';
-                activityStatusText.textContent = t.connecting;
-                activityCustom.textContent = '';
-                activityList.innerHTML = '';
-                return;
-            }
-
-            const status = lanyardData.discord_status || 'offline';
-            activityDot.dataset.s = status;
-            activityStatusText.textContent = t[status] || status;
-
-            const activities = Array.isArray(lanyardData.activities) ? lanyardData.activities : [];
-            const custom = activities.find(a => a.type === 4);
-
-            if (custom) {
-                const emoji = custom.emoji && custom.emoji.name && !custom.emoji.id ? custom.emoji.name + ' ' : '';
-                activityCustom.textContent = emoji + (custom.state || '');
-            } else {
-                activityCustom.textContent = '';
-            }
-
-            const visible = activities.filter(a => a.type !== 4).slice(0, 3);
-
-            if (status === 'offline' || visible.length === 0) {
-                activityList.innerHTML = `<div class="activity-empty"><i class="fa-solid fa-moon"></i><span>${t.none}</span></div>`;
-                return;
-            }
-
-            activityList.innerHTML = visible.map(a => buildActivityItem(a, t)).join('');
-            tickActivity();
-        }
-
-        function tickActivity() {
-            const now = Date.now();
-
-            activityList.querySelectorAll('.activity-item').forEach(item => {
-                const start = Number(item.dataset.start) || 0;
-                const end = Number(item.dataset.end) || 0;
-                const cur = item.querySelector('[data-role="cur"]');
-                const bar = item.querySelector('[data-role="bar"]');
-                const elapsed = item.querySelector('[data-role="elapsed"]');
-
-                if (cur && bar && start && end) {
-                    const progress = Math.min(Math.max(now - start, 0), end - start);
-                    cur.textContent = formatDuration(progress);
-                    bar.style.width = `${(progress / (end - start)) * 100}%`;
-                }
-
-                if (elapsed && start) {
-                    elapsed.textContent = formatDuration(now - start);
-                }
-            });
-        }
-
-        setInterval(tickActivity, 1000);
-
-        function connectLanyard() {
-            try {
-                lanyardSocket = new WebSocket(LANYARD_WS_URL);
-            } catch (e) {
-                setTimeout(connectLanyard, 5000);
-                return;
-            }
-
-            lanyardSocket.onmessage = (event) => {
-                let message;
-                try { message = JSON.parse(event.data); } catch (e) { return; }
-
-                if (message.op === 1) {
-                    lanyardSocket.send(JSON.stringify({ op: 2, d: { subscribe_to_id: DISCORD_USER_ID } }));
-                    clearInterval(lanyardHeartbeat);
-                    lanyardHeartbeat = setInterval(() => {
-                        if (lanyardSocket.readyState === 1) lanyardSocket.send(JSON.stringify({ op: 3 }));
-                    }, message.d.heartbeat_interval);
-                } else if (message.op === 0 && (message.t === 'INIT_STATE' || message.t === 'PRESENCE_UPDATE')) {
-                    lanyardData = message.d;
-                    renderActivity();
-                }
-            };
-
-            lanyardSocket.onclose = () => {
-                clearInterval(lanyardHeartbeat);
-                setTimeout(connectLanyard, 5000);
-            };
-
-            lanyardSocket.onerror = () => lanyardSocket.close();
-        }
-
-        async function fetchInitialPresence() {
-            try {
-                const res = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`, { cache: 'no-store' });
-                const json = await res.json();
-                if (json.success && json.data && !lanyardData) {
-                    lanyardData = json.data;
-                    renderActivity();
-                }
-            } catch (e) {}
-        }
-
-        renderActivity();
-        fetchInitialPresence();
-        connectLanyard();
-    </script>
+      }
+      row.append(copy);
+      list.append(row);
+    });
+    tickActivities();
+  }
+
+  function tickActivities() {
+    const now = Date.now();
+    document.querySelectorAll('.elapsed').forEach((node) => {
+      node.textContent = duration(now - Number(node.dataset.start));
+    });
+    document.querySelectorAll('.progress').forEach((node) => {
+      node.value = Math.max(0, now - Number(node.dataset.start));
+    });
+  }
+  setInterval(tickActivities, 1000);
+
+  function updatePresence(data) {
+    if (!data) return;
+    presence = data;
+    renderPresence();
+    const user = data.discord_user;
+    if (user && user.avatar && user.id) {
+      const image = $('avatar');
+      image.onload = () => {
+        image.hidden = false;
+        document.querySelector('.monogram').hidden = true;
+      };
+      image.onerror = () => {
+        image.hidden = true;
+        document.querySelector('.monogram').hidden = false;
+      };
+      const extension = user.avatar.startsWith('a_') ? 'gif' : 'png';
+      image.src = 'https://cdn.discordapp.com/avatars/' + user.id + '/' + user.avatar + '.' + extension + '?size=512';
+    }
+  }
+
+  function connectPresence() {
+    let socket;
+    let heartbeat;
+    try {
+      socket = new WebSocket('wss://api.lanyard.rest/socket');
+    } catch {
+      setTimeout(connectPresence, 5000);
+      return;
+    }
+    socket.addEventListener('message', (event) => {
+      let message;
+      try { message = JSON.parse(event.data); } catch { return; }
+      if (message.op === 1) {
+        socket.send(JSON.stringify({ op: 2, d: { subscribe_to_id: discordId } }));
+        clearInterval(heartbeat);
+        heartbeat = setInterval(() => {
+          if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ op: 3 }));
+        }, message.d.heartbeat_interval);
+      } else if (message.op === 0 && ['INIT_STATE', 'PRESENCE_UPDATE'].includes(message.t)) {
+        updatePresence(message.d);
+      }
+    });
+    socket.addEventListener('close', () => {
+      clearInterval(heartbeat);
+      setTimeout(connectPresence, 5000);
+    });
+    socket.addEventListener('error', () => socket.close());
+  }
+
+  async function initialPresence() {
+    try {
+      const response = await fetch('https://api.lanyard.rest/v1/users/' + discordId);
+      const result = await response.json();
+      if (!presence && result.success) updatePresence(result.data);
+    } catch {
+      if (!presence) $('presenceText').textContent = presenceLabels.offline;
+    }
+  }
+
+  setLanguage('ar');
+  animateTerminal();
+  initialPresence();
+  connectPresence();
+})();
+
+</script>
 </body>
 </html>
